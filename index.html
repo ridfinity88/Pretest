@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -7,77 +6,235 @@
 <meta name="theme-color" content="#101827">
 <title>RiD Finity | ห้องสอบออนไลน์</title>
 <style>
-:root{--bg:#0b1220;--panel:#121d30;--panel2:#17243a;--line:#263750;--text:#edf3fc;--muted:#9aabc2;--blue:#62a8ff;--cyan:#54d5d0;--green:#36c98f;--red:#ff727e;--gold:#f4c76a}
+:root{
+  --bg:#0b1220;--panel:#121d30;--panel2:#17243a;--line:#263750;
+  --text:#edf3fc;--muted:#9aabc2;--blue:#62a8ff;--cyan:#54d5d0;
+  --green:#36c98f;--red:#ff727e;--gold:#f4c76a;
+  --ease-duo:cubic-bezier(.22,1.18,.36,1);
+  --ease-smooth:cubic-bezier(.25,.9,.3,1);
+}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at 15% 0%,#1c3150 0,transparent 36%),linear-gradient(145deg,#0a1120,#101a2b 65%,#0b1422);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:100vh;padding:24px 16px 50px}
+body{
+  margin:0;
+  background:radial-gradient(circle at 15% 0%,#1c3150 0,transparent 38%),linear-gradient(145deg,#0a1120,#101a2b 65%,#0b1422);
+  color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  min-height:100vh;
+  padding:24px 16px 50px;
+  overflow-x:hidden;
+}
 .wrap{width:min(920px,100%);margin:auto}
 .watermark{position:fixed;right:18px;bottom:12px;color:#8994a5;opacity:.42;font-size:11px;letter-spacing:1.2px;pointer-events:none;z-index:20}
-.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+
+/* Top bar & Spinner */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;flex-wrap:wrap}
 .brand{font-weight:800;letter-spacing:1.5px;color:#dceaff}
 .brand span{color:var(--cyan)}
-.pill{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:30px;padding:7px 12px}
+.pill{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:12.5px;color:var(--muted);
+  background:rgba(18,29,48,.78);
+  border:1px solid var(--line);border-radius:30px;padding:7px 14px;
+  transition:border-color .25s var(--ease-smooth),color .25s var(--ease-smooth),transform .25s var(--ease-duo);
+}
+.pill.ready{color:#d8fff0;border-color:rgba(54,201,143,.45);background:rgba(22,54,48,.55)}
+.pill.error{color:#ffd2d6;border-color:rgba(255,114,126,.45);background:rgba(58,24,33,.55)}
+.spinner{
+  width:14px;height:14px;border-radius:50%;
+  border:2px solid rgba(84,213,208,.25);
+  border-top-color:var(--cyan);
+  animation:spin .75s linear infinite;
+  flex:0 0 auto;
+}
+.pill:not(.loading) .spinner{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Screen & Duolingo slide transitions */
 .screen{display:none}
-.screen.active{display:block}
-.hero,.panel{background:linear-gradient(150deg,rgba(24,39,62,.97),rgba(15,26,43,.97));border:1px solid var(--line);border-radius:24px;box-shadow:0 22px 65px #0005}
-.hero{padding:clamp(28px,6vw,64px);text-align:center}
-.eyebrow{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
-.hero h1{font-size:clamp(30px,5vw,48px);margin:14px 0 10px;line-height:1.2}
-.hero p{color:var(--muted);line-height:1.8;max-width:620px;margin:0 auto 26px}
+.screen.active{display:block;animation:screenIn .38s var(--ease-duo) both}
+.screen.slide-next{animation:slideFromRight .36s var(--ease-duo) both}
+.screen.slide-prev{animation:slideFromLeft .36s var(--ease-duo) both}
+
+@keyframes screenIn{
+  from{opacity:0;transform:translateY(14px) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes slideFromRight{
+  from{opacity:0;transform:translateX(34px) scale(.99)}
+  to{opacity:1;transform:translateX(0) scale(1)}
+}
+@keyframes slideFromLeft{
+  from{opacity:0;transform:translateX(-34px) scale(.99)}
+  to{opacity:1;transform:translateX(0) scale(1)}
+}
+
+.hero,.panel{
+  background:linear-gradient(150deg,rgba(24,39,62,.97),rgba(15,26,43,.97));
+  border:1px solid var(--line);border-radius:24px;box-shadow:0 22px 65px #0005;
+}
+.hero{padding:clamp(34px,6.5vw,68px) clamp(20px,5vw,48px);text-align:center}
+.hero h1{font-size:clamp(32px,5.2vw,50px);margin:6px 0 26px;line-height:1.22}
 .panel{padding:clamp(20px,4vw,34px)}
 h2{margin:0 0 8px;font-size:clamp(22px,4vw,30px)}
 .sub{color:var(--muted);margin:0 0 24px;line-height:1.7}
-.btn{border:0;border-radius:13px;padding:14px 22px;font-size:15px;font-weight:750;cursor:pointer;transition:.18s;min-height:48px}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-.primary{color:#071421;background:linear-gradient(110deg,var(--cyan),#8bc7ff);box-shadow:0 8px 24px #54d5d033}
-.secondary{background:#22344e;color:var(--text);border:1px solid #39516f}
-.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
-.btn:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.08)}
-.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px}
-.subjects{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:22px 0}
-.subject{background:#1b2a41;border:1px solid #31445f;border-radius:14px;padding:15px 8px;text-align:center;min-height:86px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
-.note{border:1px solid #354b68;background:#17263c;color:#c5d5e9;padding:13px 15px;border-radius:12px;font-size:13px;line-height:1.65}
-.examhead{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
-.progress{height:7px;background:#24354d;border-radius:10px;overflow:hidden;margin:12px 0 22px}
-.progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--blue));width:0;transition:width .25s}
-.qmeta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
-.tag{font-size:12px;padding:6px 10px;border-radius:20px;background:#20344e;color:#a9d9ff}
-.qnum{font-size:13px;color:var(--muted)}
-.question{font-size:clamp(19px,3vw,24px);line-height:1.65;font-weight:700;margin:12px 0 22px;white-space:pre-wrap}
-.options{display:grid;gap:11px}
-.option{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;background:#17263b;border:1px solid #30445f;color:var(--text);padding:15px;border-radius:14px;font-size:16px;line-height:1.55;cursor:pointer}
-.option .letter{flex:0 0 30px;height:30px;border-radius:9px;background:#2a405d;display:grid;place-items:center;font-weight:800;color:#b9dfff}
-.option.selected{border-color:var(--cyan);background:#173747}
-.option:disabled{cursor:default;opacity:.85}
-.timerline{color:var(--muted);font-size:13px}
+
+/* Duolingo tactile buttons */
+.btn{
+  border:0;border-radius:15px;padding:14px 24px;font-size:15.5px;font-weight:800;
+  cursor:pointer;min-height:50px;
+  transition:transform .14s var(--ease-duo),box-shadow .18s var(--ease-smooth),filter .18s var(--ease-smooth);
+  user-select:none;
+}
+.btn:disabled{opacity:.38;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.primary{
+  color:#071421;
+  background:linear-gradient(110deg,var(--cyan),#8bc7ff);
+  box-shadow:0 5px 0 #267882,0 10px 24px rgba(84,213,208,.24);
+}
+.primary:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.06)}
+.primary:active:not(:disabled){transform:translateY(3px) scale(.985);box-shadow:0 2px 0 #267882,0 4px 12px rgba(84,213,208,.18)}
+
+.secondary{
+  background:#22344e;color:var(--text);border:1px solid #39516f;
+  box-shadow:0 4px 0 #142032;
+}
+.secondary:hover:not(:disabled){transform:translateY(-2px);background:#283d5b}
+.secondary:active:not(:disabled){transform:translateY(2px) scale(.985);box-shadow:0 1px 0 #142032}
+
+.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+
+/* Subjects grid */
+.subjects{display:grid;grid-template-columns:repeat(5,1fr);gap:11px;margin:22px 0}
+.subject{
+  background:#1b2a41;border:1px solid #31445f;border-bottom-width:4px;
+  border-radius:16px;padding:16px 10px;text-align:center;min-height:90px;
+  display:flex;align-items:center;justify-content:center;font-size:14.5px;font-weight:750;
+  transition:transform .28s var(--ease-duo),border-color .2s var(--ease-smooth),background .2s var(--ease-smooth);
+}
+.subject.pop{animation:cardPop .34s var(--ease-duo) both}
+@keyframes cardPop{
+  0%{opacity:0;transform:scale(.86) translateY(10px)}
+  100%{opacity:1;transform:scale(1) translateY(0)}
+}
+
+/* Exam UI */
+.examhead{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.progress{height:10px;background:#24354d;border-radius:99px;overflow:hidden;margin:10px 0 22px;padding:1px}
+.progress>i{
+  display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--cyan),var(--blue));
+  width:0;transition:width .42s var(--ease-duo);
+  box-shadow:0 0 14px rgba(84,213,208,.45);
+}
+.qmeta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.tag{font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:20px;background:#20344e;color:#a9d9ff;border:1px solid #314d70}
+.qnum{font-size:14px;font-weight:700;color:var(--muted)}
+
+.qstage{animation:qSlideIn .34s var(--ease-duo) both}
+@keyframes qSlideIn{
+  from{opacity:0;transform:translateX(26px)}
+  to{opacity:1;transform:translateX(0)}
+}
+
+.question{font-size:clamp(19px,3vw,24px);line-height:1.65;font-weight:750;margin:10px 0 22px;white-space:pre-wrap}
+.options{display:grid;gap:12px}
+
+.option{
+  display:flex;align-items:center;gap:13px;width:100%;text-align:left;
+  background:#17263b;border:1.5px solid #30445f;border-bottom-width:4px;
+  color:var(--text);padding:15px 16px;border-radius:16px;font-size:16px;line-height:1.55;
+  cursor:pointer;
+  transition:transform .14s var(--ease-duo),border-color .18s var(--ease-smooth),background .18s var(--ease-smooth),box-shadow .18s var(--ease-smooth);
+}
+.option:hover:not(:disabled){
+  transform:translateY(-2px);
+  border-color:#496891;
+  background:#1b2d46;
+}
+.option:active:not(:disabled){
+  transform:translateY(2px) scale(.99);
+}
+.option .letter{
+  flex:0 0 32px;height:32px;border-radius:10px;
+  background:#2a405d;display:grid;place-items:center;font-weight:800;color:#b9dfff;
+  transition:transform .22s var(--ease-duo),background .2s var(--ease-smooth),color .2s var(--ease-smooth);
+}
+.option.selected{
+  border-color:var(--cyan);
+  background:#153646;
+  box-shadow:0 0 0 1px rgba(84,213,208,.25),0 8px 20px rgba(84,213,208,.12);
+  transform:translateY(-1px);
+}
+.option.selected .letter{
+  background:var(--cyan);
+  color:#071421;
+  transform:scale(1.06);
+}
+.option:disabled{cursor:default}
+.option.locked{opacity:.92;cursor:not-allowed}
+.option.locked:hover{transform:none}
+
+.timerline{color:var(--muted);font-size:13.5px}
 .timerline b{color:var(--text);font-variant-numeric:tabular-nums}
-.overlay{position:fixed;inset:0;background:#050a12c9;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
-.overlay.show{display:flex}
-.modal{width:min(600px,100%);max-height:90vh;overflow:auto;background:#142238;border:1px solid #3a506d;border-radius:22px;padding:clamp(20px,4vw,30px);box-shadow:0 25px 90px #0009}
+
+/* Overlays & Modals */
+.overlay{
+  position:fixed;inset:0;background:rgba(5,10,18,.78);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;padding:16px;z-index:10;
+  opacity:0;transition:opacity .22s var(--ease-smooth);
+}
+.overlay.show{display:flex;opacity:1}
+.modal{
+  width:min(600px,100%);max-height:90vh;overflow:auto;
+  background:#142238;border:1px solid #3a506d;border-radius:24px;
+  padding:clamp(20px,4vw,30px);box-shadow:0 25px 90px rgba(0,0,0,.65);
+  transform:translateY(26px) scale(.96);opacity:0;
+  transition:transform .32s var(--ease-duo),opacity .24s var(--ease-smooth);
+}
+.overlay.show .modal{transform:translateY(0) scale(1);opacity:1}
 .modal h3{font-size:24px;margin:0 0 8px}
 .modal p{color:#c0cee0;line-height:1.75;white-space:pre-wrap}
 .status{font-size:13px;font-weight:800;letter-spacing:.5px;margin-bottom:8px}
 .correct{color:var(--green)}
 .wrong{color:var(--red)}
-.explain{background:#1c304a;border-left:3px solid var(--gold);padding:14px;border-radius:8px;margin:15px 0;color:#d8e4f2;line-height:1.7;white-space:pre-wrap}
-.review-title{font-size:18px;font-weight:750;margin:16px 0}
+.explain{
+  background:#1c304a;border-left:3px solid var(--gold);
+  padding:14px;border-radius:10px;margin:15px 0;color:#d8e4f2;
+  line-height:1.7;white-space:pre-wrap;
+  animation:explainIn .28s var(--ease-duo) both;
+}
+@keyframes explainIn{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
 .modal .options{margin:14px 0}
 .hidden{display:none!important}
+
+/* Summary */
 .summarygrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}
-.stat{background:#1a2b43;border:1px solid #30445e;border-radius:14px;padding:15px}
+.stat{
+  background:#1a2b43;border:1px solid #30445e;border-radius:16px;padding:15px;
+  transition:transform .25s var(--ease-duo);
+}
+.stat:hover{transform:translateY(-2px)}
 .stat small{color:var(--muted)}
 .stat strong{display:block;font-size:24px;margin-top:4px}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{padding:11px 8px;text-align:left;border-bottom:1px solid #2b3e57}
 th{color:#9eb2cb}
 td{color:#dce7f5}
+
 @media(max-width:650px){
-body{padding:15px 11px 42px}
-.subjects{grid-template-columns:repeat(2,1fr)}
-.subject:last-child{grid-column:1/-1}
-.summarygrid{grid-template-columns:1fr 1fr}
-.panel{border-radius:18px}
-.option{font-size:15px}
-.top{margin-bottom:14px}
+  body{padding:15px 11px 42px}
+  .subjects{grid-template-columns:repeat(2,1fr)}
+  .subject:last-child{grid-column:1/-1}
+  .summarygrid{grid-template-columns:1fr 1fr}
+  .panel{border-radius:18px}
+  .option{font-size:15px}
+  .top{margin-bottom:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
 </style>
 </head>
@@ -85,15 +242,12 @@ body{padding:15px 11px 42px}
 <div class="wrap">
  <div class="top">
   <div class="brand">RiD <span>FINITY</span> <small style="font-size:11px;color:#8295ad;font-weight:500">EXAM ROOM</small></div>
-  <div class="pill" id="connection">กำลังเชื่อมต่อชุดข้อสอบ…</div>
+  <div class="pill loading" id="connection"><span class="spinner" aria-hidden="true"></span><span>กำลังโหลดข้อสอบ…</span></div>
  </div>
 
  <section class="screen active" id="welcome">
   <div class="hero">
-   <div class="eyebrow">ONLINE EXAMINATION</div>
-   <h1>ยินดีต้อนรับ<br>สู่ห้องสอบ</h1>
-   <p>ระบบทดสอบความรู้ 5 วิชา พร้อมสุ่มลำดับวิชาและข้อสอบ บันทึกเวลาที่ใช้ในแต่ละข้อ และแสดงคำอธิบายเมื่อเลือกคำตอบไม่ถูกต้อง</p>
-   <div class="note" id="loadNote">ระบบจะโหลดข้อสอบจาก Google Sheets เมื่อเริ่มใช้งาน กรุณาตรวจสอบว่าชีตเปิดสิทธิ์ให้ผู้ที่มีลิงก์ดูได้</div>
+   <h1>ต้อนรับสู่ห้องสอบ</h1>
    <div class="actions">
     <button class="btn primary" id="enterBtn" disabled>เข้าสู่ห้องสอบ</button>
    </div>
@@ -102,11 +256,9 @@ body{padding:15px 11px 42px}
 
  <section class="screen" id="setup">
   <div class="panel">
-   <div class="eyebrow">EXAM SETUP</div>
    <h2>จัดลำดับวิชาสอบ</h2>
    <p class="sub">กดปุ่มสุ่มวิชาได้ตามต้องการ เมื่อพอใจกับลำดับแล้วกดเริ่มทำข้อสอบ</p>
    <div class="subjects" id="subjectList"></div>
-   <div class="note" id="countNote">กำลังตรวจสอบจำนวนข้อสอบแต่ละวิชา…</div>
    <div class="actions">
     <button class="btn secondary" id="shuffleBtn">⤨ สุ่มวิชา</button>
     <button class="btn primary" id="startBtn" disabled>เริ่มทำข้อสอบ</button>
@@ -117,19 +269,17 @@ body{padding:15px 11px 42px}
  <section class="screen" id="exam">
   <div class="panel">
    <div class="examhead">
-    <div>
-     <div class="eyebrow">EXAM IN PROGRESS</div>
-     <div class="qnum" id="subjectProgress">วิชา —</div>
+    <div class="qmeta" style="margin:0">
+     <span class="tag" id="subjectTag">วิชา</span>
+     <span class="qnum" id="questionNumber">ข้อ 1</span>
     </div>
     <div class="timerline">เวลาข้อนี้ <b id="timer">00:00</b></div>
    </div>
    <div class="progress"><i id="progressBar"></i></div>
-   <div class="qmeta">
-    <span class="tag" id="subjectTag">วิชา</span>
-    <span class="qnum" id="questionNumber">ข้อ 1</span>
+   <div class="qstage" id="questionStage">
+    <div class="question" id="questionText"></div>
+    <div class="options" id="answerOptions"></div>
    </div>
-   <div class="question" id="questionText"></div>
-   <div class="options" id="answerOptions"></div>
    <div class="actions">
     <button class="btn primary" id="submitBtn" disabled>ยืนยันคำตอบ</button>
    </div>
@@ -138,7 +288,6 @@ body{padding:15px 11px 42px}
 
  <section class="screen" id="finish">
   <div class="panel">
-   <div class="eyebrow">EXAM COMPLETED</div>
    <h2>สรุปผลการทำข้อสอบ</h2>
    <p class="sub">สรุปคะแนนและเวลาที่ใช้ในแต่ละข้อ โดยไม่นับเวลาระหว่างแสดงคำอธิบายและเฉลย</p>
    <div class="summarygrid">
@@ -191,7 +340,6 @@ body{padding:15px 11px 42px}
 (() => {
 "use strict";
 
-const SHEET_ID="1UY6Ja5L5JtK9C882S7YmcL2KpvUEIDYvaD_FrefLzRU";
 const GID="0";
 
 // นำ URL ที่ได้จากการ Deploy Apps Script มาใส่ตรงนี้
@@ -201,13 +349,27 @@ const SUBJECTS=["คณิตศาสตร์","วิทยาศาสตร
 const LETTERS=["ก","ข","ค","ง"];
 const $=id=>document.getElementById(id);
 
-let bank=[],exam=[],idx=0,selected=-1,reviewSelected=-1;
+let bank=[],exam=[],idx=0,selected=-1,reviewSelected=-1,reviewRevealed=false;
 let results=[],qStart=0,pausedAt=0,elapsedBeforePause=0;
 let tick=null,startedAt=0,order=[...SUBJECTS],currentQ=null;
 
-function show(id){
- document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
- $(id).classList.add("active");
+function setStatus(state,text){
+ const el=$("connection");
+ el.className="pill"+(state?" "+state:"");
+ el.innerHTML=(state==="loading"?`<span class="spinner" aria-hidden="true"></span>`:"")+`<span></span>`;
+ el.lastElementChild.textContent=text;
+}
+
+function show(id,dir="forward"){
+ document.querySelectorAll(".screen").forEach(s=>{
+  s.classList.remove("active","slide-next","slide-prev");
+ });
+ const target=$(id);
+ target.classList.add("active");
+ if(id!=="welcome"){
+  target.classList.add(dir==="back"?"slide-prev":"slide-next");
+ }
+ window.scrollTo({top:0,behavior:"smooth"});
 }
 
 function shuffle(a){
@@ -258,7 +420,7 @@ function rowsToQuestions(rows){
   const reviewOpts=[
    pick(r,["ใช่","ทบทวนก","คำถามก","reviewก","reviewoption1"]),
    pick(r,["ไม่ใช่","ทบทวนข","คำถามข","reviewข","reviewoption2"])
-  ];
+  ].filter(Boolean);
 
   const reviewAns=pick(r,["คำตอบที่ถูกจากคำอธิบาย","เฉลยทบทวน","คำตอบทบทวน","reviewanswer"]);
 
@@ -276,6 +438,9 @@ function correctIndex(s){
 }
 
 function loadSheet(){
+ setStatus("loading","กำลังโหลดข้อสอบ…");
+ $("enterBtn").disabled=true;
+
  return new Promise(resolve=>{
   const callbackName="ridFinityGvizCallback";
   const oldScript=document.getElementById("rid-finity-apps-script");
@@ -295,9 +460,7 @@ function loadSheet(){
    catch(_){window[callbackName]=undefined}
 
    if(error){
-    $("connection").textContent="ยังโหลดข้อสอบไม่ได้";
-    $("loadNote").textContent="ไม่สามารถอ่าน Google Sheets ได้: "+error;
-    $("countNote").textContent="โปรดตรวจสอบ URL ของ Apps Script และสิทธิ์การ Deploy";
+    setStatus("error","เชื่อมต่อไม่สำเร็จ");
     resolve(false);
     return;
    }
@@ -320,35 +483,21 @@ function loadSheet(){
     bank=rowsToQuestions(rows);
 
     if(!bank.length)
-     throw new Error("อ่านชีตได้ แต่ไม่พบแถวข้อสอบที่สมบูรณ์ กรุณาตรวจสอบข้อมูล A ถึง L และชื่อวิชา");
+     throw new Error("ไม่พบข้อสอบที่สมบูรณ์");
 
-    $("connection").textContent=`โหลดข้อสอบแล้ว ${bank.length} ข้อ`;
-    $("loadNote").textContent=`เชื่อมต่อ Google Sheets ผ่าน Apps Script สำเร็จ จำนวน ${bank.length} ข้อ`;
-
-    // เปิดปุ่มเข้าสู่ห้องสอบเมื่อโหลดข้อมูลสำเร็จ
+    setStatus("ready",`เชื่อมต่อข้อมูลสำเร็จ พบข้อสอบจำนวน ${bank.length} ข้อ`);
     $("enterBtn").disabled=false;
-
-    const counts=SUBJECTS.map(subject=>
-     `${subject} ${bank.filter(q=>q.subject===subject).length} ข้อ`
-    );
-
-    $("countNote").textContent=
-     "จำนวนข้อสอบ: "+counts.join(" • ")+
-     " | สุ่มข้อสอบแต่ละวิชาใกล้เคียงกัน และนำเศษไปเพิ่มในวิชาคณิตศาสตร์";
-
     resolve(true);
 
    }catch(e){
-    $("connection").textContent="อ่านข้อมูลไม่สำเร็จ";
-    $("loadNote").textContent=e.message;
-    $("countNote").textContent="ตรวจสอบหัวคอลัมน์ A1 ถึง L1 และข้อมูลข้อสอบในแถวถัดไป";
+    setStatus("error","โหลดข้อมูลไม่สำเร็จ");
     resolve(false);
    }
   };
 
   if(!APPS_SCRIPT_URL.startsWith("https://script.google.com/macros/s/")||
      !APPS_SCRIPT_URL.endsWith("/exec")){
-   finish(new Error("ยังไม่ได้ใส่ URL ของ Apps Script Web App ในตัวแปร APPS_SCRIPT_URL"),null);
+   finish(new Error("ยังไม่ได้ใส่ URL ของ Apps Script Web App"),null);
    return;
   }
 
@@ -359,7 +508,7 @@ function loadSheet(){
 
   const script=document.createElement("script");
   script.id="rid-finity-apps-script";
-  script.onerror=()=>finish(new Error("เรียก Apps Script ไม่สำเร็จ กรุณาตรวจสอบ URL และ Deploy เป็น Anyone"),null);
+  script.onerror=()=>finish(new Error("เรียก Apps Script ไม่สำเร็จ"),null);
   script.src=APPS_SCRIPT_URL+
    (APPS_SCRIPT_URL.includes("?")?"&":"?")+
    "callback="+callbackName+"&gid="+encodeURIComponent(GID);
@@ -422,20 +571,20 @@ function buildExam(){
  return sequence;
 }
 
-function renderSubjects(){
+function renderSubjects(animate=false){
  $("subjectList").innerHTML="";
  order.forEach((s,i)=>{
   const d=document.createElement("div");
-  d.className="subject";
+  d.className="subject"+(animate?" pop":"");
+  if(animate)d.style.animationDelay=(i*45)+"ms";
   d.textContent=(i+1)+". "+s;
   $("subjectList").appendChild(d);
  });
 }
 
-// แก้ไขแล้ว: สุ่มวิชาและเปิดปุ่มเริ่มสอบเมื่อมีข้อสอบ
 function shuffleSubjects(){
  order=shuffle(SUBJECTS);
- renderSubjects();
+ renderSubjects(true);
  $("startBtn").disabled=bank.length===0;
 }
 
@@ -448,7 +597,7 @@ function startExam(){
  idx=0;
  results=[];
  startedAt=Date.now();
- show("exam");
+ show("exam","forward");
  renderQuestion();
 }
 
@@ -480,16 +629,6 @@ function pauseClock(){
  clearInterval(tick);
 }
 
-function resumeClock(){
- if(pausedAt){
-  qStart=Date.now();
-  pausedAt=0;
-  tick=setInterval(()=>{
-   $("timer").textContent=formatTime(elapsed());
-  },250);
- }
-}
-
 function renderQuestion(){
  if(idx>=exam.length){
   finish();
@@ -499,18 +638,24 @@ function renderQuestion(){
  currentQ=exam[idx];
  selected=-1;
 
+ // Re-trigger slide-in motion for each question
+ const stage=$("questionStage");
+ stage.classList.remove("qstage");
+ void stage.offsetWidth;
+ stage.classList.add("qstage");
+
  $("submitBtn").disabled=true;
  $("submitBtn").textContent="ยืนยันคำตอบ";
 
  $("subjectTag").textContent=currentQ.subject;
- $("subjectProgress").textContent="ลำดับวิชา: "+order.join(" → ");
- $("questionNumber").textContent=`ข้อ ${idx+1} / ${exam.length}`;
+ $("questionNumber").textContent=`ข้อ ${idx+1}`;
  $("questionText").textContent=currentQ.question;
- $("progressBar").style.width=(idx/exam.length*100)+"%";
+ $("progressBar").style.width=((idx+1)/exam.length*100)+"%";
  $("answerOptions").innerHTML="";
 
  currentQ.options.forEach((o,i)=>{
   const b=document.createElement("button");
+  b.type="button";
   b.className="option";
   b.innerHTML=`<span class="letter">${LETTERS[i]}</span><span></span>`;
   b.lastElementChild.textContent=o;
@@ -570,7 +715,7 @@ function submitAnswer(){
 
  $("feedbackNext").textContent=ok
   ?"ข้อต่อไป"
-  :(currentQ.reviewQ&&currentQ.reviewOpts.every(Boolean)
+  :(currentQ.reviewQ&&currentQ.reviewOpts.length>=2
     ?"ทำคำถามทบทวน"
     :"ข้อต่อไป");
 }
@@ -579,7 +724,7 @@ function nextAfterFeedback(){
  $("feedback").classList.remove("show");
 
  if(!results[results.length-1].ok&&
-    currentQ.reviewQ&&currentQ.reviewOpts.every(Boolean)){
+    currentQ.reviewQ&&currentQ.reviewOpts.length>=2){
   openReview();
   return;
  }
@@ -588,6 +733,7 @@ function nextAfterFeedback(){
 
 function openReview(){
  reviewSelected=-1;
+ reviewRevealed=false;
  $("reviewPrompt").textContent=currentQ.reviewQ;
  $("reviewAnswer").classList.add("hidden");
  $("revealBtn").classList.remove("hidden");
@@ -595,13 +741,17 @@ function openReview(){
  $("revealBtn").disabled=true;
  $("reviewOptions").innerHTML="";
 
+ // แสดงเฉพาะตัวเลือกที่เลือก/กำหนดมา โดยไม่ใส่ ก และ ข
  currentQ.reviewOpts.forEach((o,i)=>{
   const b=document.createElement("button");
+  b.type="button";
   b.className="option";
-  b.innerHTML=`<span class="letter">${LETTERS[i]}</span><span></span>`;
-  b.lastElementChild.textContent=o;
+  const span=document.createElement("span");
+  span.textContent=o;
+  b.appendChild(span);
 
   b.onclick=()=>{
+   if(reviewRevealed)return;
    reviewSelected=i;
    document.querySelectorAll("#reviewOptions .option")
     .forEach(x=>x.classList.remove("selected"));
@@ -616,22 +766,24 @@ function openReview(){
 }
 
 function revealReview(){
- let ans=correctIndex(currentQ.reviewAns);
+ if(reviewSelected<0||reviewRevealed)return;
+ reviewRevealed=true;
 
- if(ans<0){
-  const a=norm(currentQ.reviewAns);
-  ans=currentQ.reviewOpts.findIndex(x=>norm(x)===a);
- }
+ // ล็อกตัวเลือกทั้งหมดไม่ให้กดเปลี่ยนคำตอบได้อีก
+ document.querySelectorAll("#reviewOptions .option").forEach((btn,i)=>{
+  btn.disabled=true;
+  btn.classList.add("locked");
+  if(i!==reviewSelected){
+   btn.classList.remove("selected");
+  }
+ });
 
- const ok=reviewSelected===ans;
+ const chosenText=currentQ.reviewOpts[reviewSelected]||"";
 
  $("reviewAnswer").classList.remove("hidden");
  $("reviewAnswer").textContent=
-  (ok
-   ?"ตอบคำถามทบทวนถูกต้อง"
-   :"คำตอบทบทวนที่ถูกต้องคือ "+(ans>=0?LETTERS[ans]:"ไม่พบเฉลย"))+
-  (ans>=0?" — "+currentQ.reviewOpts[ans]:"")+
-  "\n\n"+(currentQ.explanation||"");
+  "คำตอบที่เลือก: "+chosenText+
+  (currentQ.explanation?"\n\n"+currentQ.explanation:"");
 
  $("revealBtn").classList.add("hidden");
  $("reviewNext").classList.remove("hidden");
@@ -646,7 +798,7 @@ function nextQuestion(){
 function finish(){
  clearInterval(tick);
  $("progressBar").style.width="100%";
- show("finish");
+ show("finish","forward");
 
  const correct=results.filter(r=>r.ok).length;
  const total=results.length;
@@ -673,12 +825,9 @@ function finish(){
  });
 }
 
-// ปุ่มเข้าสู่หน้าจัดลำดับวิชา
 $("enterBtn").onclick=()=>{
- show("setup");
- renderSubjects();
-
- // แก้ไขแล้ว: เปิดปุ่มเริ่มสอบเมื่อโหลดข้อสอบสำเร็จ
+ show("setup","forward");
+ renderSubjects(true);
  $("startBtn").disabled=bank.length===0;
 };
 
@@ -693,7 +842,7 @@ $("restartBtn").onclick=()=>{
  clearInterval(tick);
  $("feedback").classList.remove("show");
  $("review").classList.remove("show");
- show("welcome");
+ show("welcome","back");
 };
 
 loadSheet();
