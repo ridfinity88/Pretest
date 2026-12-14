@@ -819,7 +819,7 @@ function revealReview(){
  $("reviewAnswer").classList.remove("hidden");
  $("reviewAnswer").textContent=
   "คำตอบที่เลือก: "+chosenText+
-  (currentQ.explanation?"\n\n"+currentQ.explanation:"");
+  (currentQ.explanation?"\nเพราะ\n"+currentQ.explanation:"");
 
  $("revealBtn").classList.add("hidden");
  $("reviewNext").classList.remove("hidden");
