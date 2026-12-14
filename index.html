@@ -455,12 +455,21 @@ const APPS_SCRIPT_URL="https://script.google.com/macros/s/AKfycbwqiPAFnkzV_ITfOs
 
 const SUBJECTS=["คณิตศาสตร์","วิทยาศาสตร์","ภาษาอังกฤษ","ภาษาไทย","สังคมศึกษา"];
 const LETTERS=["ก","ข","ค","ง"];
+const THAI_MONTHS=[
+ "มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน",
+ "กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"
+];
 const $=id=>document.getElementById(id);
 
 let bank=[],exam=[],idx=0,selected=-1,reviewSelected=-1,reviewRevealed=false;
 let results=[],qStart=0,pausedAt=0,elapsedBeforePause=0;
 let tick=null,startedAt=0,order=[...SUBJECTS],currentQ=null,returnPopupId=null;
 let examActive=false,leaveCount=0,lastLeaveAt=0;
+
+function formatThaiDate(ts){
+ const d=new Date(ts);
+ return `${d.getDate()} ${THAI_MONTHS[d.getMonth()]} ${d.getFullYear()+543}`;
+}
 
 function formatClockTime(ts){
  if(!ts)return "-";
@@ -762,11 +771,13 @@ function updateBrandSummary(){
 function getSummarySnapshot(){
  const now=Date.now();
  const hasStarted=Boolean(startedAt);
+ const dateText=formatThaiDate(now);
  const startText=hasStarted?formatClockTime(startedAt):"-";
  const summaryText=formatClockTime(now);
  const totalElapsedText=hasStarted?formatHoursMinutes(now-startedAt):"0 ชม 0 นาที";
  const bySub=getSubjectCounts();
  return {
+  dateText,
   startText,
   summaryText,
   totalElapsedText,
@@ -781,6 +792,7 @@ function openSubjectSummaryPopup(){
   `<div class="summary-popup-item"><span>${s}</span><span class="summary-popup-counts"><strong class="correct">ถูก ${snap.bySub[s].ok}</strong><strong class="wrong">ผิด ${snap.bySub[s].wrong}</strong></span></div>`
  ).join("");
  $("subjectSummaryMeta").textContent=
+  `${snap.dateText}\n`+
   `เวลาที่เริ่ม: ${snap.startText}\n`+
   `เวลาที่กดปุ่มสรุป: ${snap.summaryText}\n`+
   `เวลาทำข้อสอบทั้งหมด: ${snap.totalElapsedText}\n`+
@@ -796,7 +808,7 @@ function saveSummaryPopupAsPng(){
  const snap=getSummarySnapshot();
  const width=640;
  const rowHeight=48;
- const height=210+SUBJECTS.length*rowHeight+150;
+ const height=210+SUBJECTS.length*rowHeight+175;
  const canvas=document.createElement("canvas");
  canvas.width=width;
  canvas.height=height;
@@ -841,7 +853,7 @@ function saveSummaryPopupAsPng(){
  });
 
  const boxY=y+8;
- const boxH=118;
+ const boxH=143;
  ctx.fillStyle="#192942";
  ctx.fillRect(28,boxY,width-56,boxH);
  ctx.strokeStyle="#2d4363";
@@ -849,6 +861,7 @@ function saveSummaryPopupAsPng(){
  ctx.strokeRect(28,boxY,width-56,boxH);
 
  const lines=[
+  snap.dateText,
   `เวลาที่เริ่ม: ${snap.startText}`,
   `เวลาที่กดปุ่มสรุป: ${snap.summaryText}`,
   `เวลาทำข้อสอบทั้งหมด: ${snap.totalElapsedText}`,
