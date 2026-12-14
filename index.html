@@ -112,7 +112,7 @@ h2{margin:0 0 8px;font-size:clamp(22px,4vw,30px)}
 
 .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
 .sub-actions{display:flex;justify-content:center;margin-top:12px}
-.review-timing-note{
+.feedback-timing-note{
   margin-top:14px;
   color:#c0cee0;
   font-size:13.5px;
@@ -343,10 +343,9 @@ td{color:#dce7f5}
   <div class="explain hidden" id="explanation"></div>
   <div class="actions">
    <button class="btn primary" id="feedbackNext">ข้อต่อไป</button>
+   <button type="button" class="btn primary hidden" id="feedbackReviewBtn">ทำคำถามทบทวน</button>
   </div>
-  <div class="sub-actions hidden" id="feedbackExtraWrap">
-   <button type="button" class="btn secondary" id="feedbackReviewBtn">ทำคำถามทบทวน</button>
-  </div>
+  <div class="feedback-timing-note hidden" id="feedbackTimingNote"></div>
  </div>
 </div>
 
@@ -364,7 +363,6 @@ td{color:#dce7f5}
    <button class="btn primary" id="revealBtn" disabled>เฉลย</button>
    <button class="btn primary hidden" id="reviewNext">ไปข้อถัดไป</button>
   </div>
-  <div class="review-timing-note hidden" id="reviewTimingNote"></div>
  </div>
 </div>
 
@@ -394,7 +392,7 @@ const $=id=>document.getElementById(id);
 
 let bank=[],exam=[],idx=0,selected=-1,reviewSelected=-1,reviewRevealed=false;
 let results=[],qStart=0,pausedAt=0,elapsedBeforePause=0;
-let tick=null,startedAt=0,order=[...SUBJECTS],currentQ=null,returnPopupId=null,lastWrongTimingText="";
+let tick=null,startedAt=0,order=[...SUBJECTS],currentQ=null,returnPopupId=null;
 
 function setStatus(state,text){
  const el=$("connection");
@@ -680,7 +678,6 @@ function renderQuestion(){
 
  currentQ=exam[idx];
  selected=-1;
- lastWrongTimingText="";
 
  const stage=$("questionStage");
  stage.classList.remove("qstage");
@@ -734,13 +731,6 @@ function submitAnswer(){
  $("feedbackStatus").textContent=ok?"ANSWER CORRECT":"";
  $("feedbackTitle").textContent=ok?"ตอบถูกต้อง!":"ตอบไม่ถูกต้อง";
 
- const timeLabel=formatTime(time);
- const paceLabel=time<90000
-  ?"ทำได้ดี ใช้เวลาน้อยกว่าเกณฑ์ 1.5 นาที"
-  :time>90000
-   ?"ใช้เวลามากกว่าเกณฑ์ ควรฝึกบริหารเวลา"
-   :"ใช้เวลาตามเกณฑ์ 1.5 นาที";
-
  $("feedbackText").textContent=ok
   ?"ยอดเยี่ยม คุณได้รับคะแนนในข้อนี้"
   :"คำตอบที่ถูกต้องคือ "+LETTERS[answer]+" — "+currentQ.options[answer];
@@ -749,18 +739,28 @@ function submitAnswer(){
  $("explanation").textContent=
   currentQ.explanation||"ไม่มีคำอธิบายเพิ่มเติมในชุดข้อมูล";
 
- const hasReview=!ok&&currentQ.reviewQ&&currentQ.reviewOpts.length>=2;
- $("feedbackNext").textContent="ข้อต่อไป";
- $("feedbackExtraWrap").classList.toggle("hidden",!hasReview);
+ const timeLabel=formatTime(time);
+ const paceLabel=time<90000
+  ?"ทำได้ดี ใช้เวลาน้อยกว่าเกณฑ์ 1.5 นาที"
+  :time>90000
+   ?"ใช้เวลามากกว่าเกณฑ์ ควรฝึกบริหารเวลา"
+   :"ใช้เวลาตามเกณฑ์ 1.5 นาที";
 
  if(!ok){
-  lastWrongTimingText=
+  $("feedbackNext").classList.add("hidden");
+  $("feedbackReviewBtn").classList.remove("hidden");
+  $("feedbackTimingNote").classList.remove("hidden");
+  $("feedbackTimingNote").textContent=
    "เวลาที่ใช้: "+timeLabel+"\n"+paceLabel+
    (time<90000
     ?"\n\nข้อควรระวัง: ใช้เวลาค่อนข้างเร็วแต่ยังตอบผิด ควรอ่านโจทย์และตรวจทานคำตอบให้รอบคอบก่อนยืนยัน เพราะการทำเร็วแต่ตอบผิดจะไม่ได้คะแนน"
     :"");
  }else{
-  lastWrongTimingText="";
+  $("feedbackNext").classList.remove("hidden");
+  $("feedbackNext").textContent="ข้อต่อไป";
+  $("feedbackReviewBtn").classList.add("hidden");
+  $("feedbackTimingNote").classList.add("hidden");
+  $("feedbackTimingNote").textContent="";
  }
 }
 
@@ -778,9 +778,6 @@ function openReview(){
  $("reviewNext").classList.add("hidden");
  $("revealBtn").disabled=true;
  $("reviewOptions").innerHTML="";
-
- $("reviewTimingNote").classList.toggle("hidden",!lastWrongTimingText);
- $("reviewTimingNote").textContent=lastWrongTimingText;
 
  currentQ.reviewOpts.forEach((o,i)=>{
   const b=document.createElement("button");
@@ -904,7 +901,11 @@ $("submitBtn").onclick=submitAnswer;
 $("feedbackNext").onclick=nextAfterFeedback;
 $("feedbackReviewBtn").onclick=()=>{
  $("feedback").classList.remove("show");
- openReview();
+ if(currentQ.reviewQ&&currentQ.reviewOpts.length>=2){
+  openReview();
+ }else{
+  nextQuestion();
+ }
 };
 $("feedbackInspectBtn").onclick=()=>openInspect("feedback");
 $("reviewInspectBtn").onclick=()=>openInspect("review");
