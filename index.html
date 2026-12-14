@@ -101,7 +101,17 @@ h2{margin:0 0 8px;font-size:clamp(22px,4vw,30px)}
 .secondary:hover:not(:disabled){transform:translateY(-2px);background:#283d5b}
 .secondary:active:not(:disabled){transform:translateY(2px) scale(.985);box-shadow:0 1px 0 #142032}
 
+.pop-top-btn{
+  background:#22344e;color:#dceaff;border:1px solid #3d5678;
+  border-radius:11px;padding:7px 12px;font-size:12.5px;font-weight:750;
+  cursor:pointer;flex:0 0 auto;
+  transition:transform .14s var(--ease-duo),background .18s var(--ease-smooth),border-color .18s var(--ease-smooth);
+}
+.pop-top-btn:hover{transform:translateY(-1px);background:#294060;border-color:#587aa6}
+.pop-top-btn:active{transform:translateY(1px) scale(.98)}
+
 .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.sub-actions{display:flex;justify-content:center;margin-top:12px}
 
 /* Subjects grid */
 .subjects{display:grid;grid-template-columns:repeat(5,1fr);gap:11px;margin:22px 0}
@@ -192,6 +202,7 @@ h2{margin:0 0 8px;font-size:clamp(22px,4vw,30px)}
   transition:transform .32s var(--ease-duo),opacity .24s var(--ease-smooth);
 }
 .overlay.show .modal{transform:translateY(0) scale(1);opacity:1}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}
 .modal h3{font-size:24px;margin:0 0 8px}
 .modal p{color:#c0cee0;line-height:1.75;white-space:pre-wrap}
 .status{font-size:13px;font-weight:800;letter-spacing:.5px;margin-bottom:8px}
@@ -312,19 +323,28 @@ td{color:#dce7f5}
 
 <div class="overlay" id="feedback">
  <div class="modal">
-  <div class="status" id="feedbackStatus"></div>
+  <div class="modal-head">
+   <div class="status" id="feedbackStatus"></div>
+   <button type="button" class="pop-top-btn" id="feedbackInspectBtn">กลับไปดูคำถาม</button>
+  </div>
   <h3 id="feedbackTitle"></h3>
   <p id="feedbackText"></p>
   <div class="explain hidden" id="explanation"></div>
   <div class="actions">
    <button class="btn primary" id="feedbackNext">ข้อต่อไป</button>
   </div>
+  <div class="sub-actions hidden" id="feedbackExtraWrap">
+   <button type="button" class="btn secondary" id="feedbackReviewBtn">ทำคำถามทบทวน</button>
+  </div>
  </div>
 </div>
 
 <div class="overlay" id="review">
  <div class="modal">
-  <div class="status wrong">ทบทวนความเข้าใจ</div>
+  <div class="modal-head">
+   <div></div>
+   <button type="button" class="pop-top-btn" id="reviewInspectBtn">กลับไปดูคำถาม</button>
+  </div>
   <h3>คำถามจากคำอธิบาย</h3>
   <p id="reviewPrompt"></p>
   <div class="options" id="reviewOptions"></div>
@@ -333,6 +353,17 @@ td{color:#dce7f5}
    <button class="btn primary" id="revealBtn" disabled>เฉลย</button>
    <button class="btn primary hidden" id="reviewNext">ไปข้อถัดไป</button>
   </div>
+ </div>
+</div>
+
+<div class="overlay" id="inspect">
+ <div class="modal">
+  <div class="modal-head">
+   <div class="qnum" id="inspectMeta"></div>
+   <button type="button" class="pop-top-btn" id="inspectBackBtn">กลับ</button>
+  </div>
+  <h3 id="inspectQuestion"></h3>
+  <div class="options" id="inspectOptions"></div>
  </div>
 </div>
 
@@ -351,7 +382,7 @@ const $=id=>document.getElementById(id);
 
 let bank=[],exam=[],idx=0,selected=-1,reviewSelected=-1,reviewRevealed=false;
 let results=[],qStart=0,pausedAt=0,elapsedBeforePause=0;
-let tick=null,startedAt=0,order=[...SUBJECTS],currentQ=null;
+let tick=null,startedAt=0,order=[...SUBJECTS],currentQ=null,returnPopupId=null;
 
 function setStatus(state,text){
  const el=$("connection");
@@ -638,7 +669,6 @@ function renderQuestion(){
  currentQ=exam[idx];
  selected=-1;
 
- // Re-trigger slide-in motion for each question
  const stage=$("questionStage");
  stage.classList.remove("qstage");
  void stage.offsetWidth;
@@ -687,8 +717,8 @@ function submitAnswer(){
  results.push({q:currentQ,ok,time});
 
  $("feedback").classList.add("show");
- $("feedbackStatus").className="status "+(ok?"correct":"wrong");
- $("feedbackStatus").textContent=ok?"ANSWER CORRECT":"ANSWER INCORRECT";
+ $("feedbackStatus").className="status"+(ok?" correct":"");
+ $("feedbackStatus").textContent=ok?"ANSWER CORRECT":"";
  $("feedbackTitle").textContent=ok?"ตอบถูกต้อง!":"ตอบไม่ถูกต้อง";
 
  const timeLabel=formatTime(time);
@@ -701,33 +731,31 @@ function submitAnswer(){
  $("feedbackText").textContent=
   (ok
    ?"ยอดเยี่ยม คุณได้รับคะแนนในข้อนี้"
-   :"คำตอบที่ถูกต้องคือ "+LETTERS[answer]+" — "+currentQ.options[answer])+
-  "\n\nเวลาที่ใช้: "+timeLabel+"\n"+paceLabel;
+   :"คำตอบที่ถูกต้องคือ "+LETTERS[answer]+" — "+currentQ.options[answer]);
 
  $("explanation").classList.toggle("hidden",!currentQ.explanation);
  $("explanation").textContent=
   currentQ.explanation||"ไม่มีคำอธิบายเพิ่มเติมในชุดข้อมูล";
 
- if(!ok&&time<90000){
-  $("feedbackText").textContent+=
-   "\n\nข้อควรระวัง: ใช้เวลาค่อนข้างเร็วแต่ยังตอบผิด ควรอ่านโจทย์และตรวจทานคำตอบให้รอบคอบก่อนยืนยัน เพราะการทำเร็วแต่ตอบผิดจะไม่ได้คะแนน";
- }
+ const hasReview=!ok&&currentQ.reviewQ&&currentQ.reviewOpts.length>=2;
+ $("feedbackNext").textContent="ข้อต่อไป";
 
- $("feedbackNext").textContent=ok
-  ?"ข้อต่อไป"
-  :(currentQ.reviewQ&&currentQ.reviewOpts.length>=2
-    ?"ทำคำถามทบทวน"
-    :"ข้อต่อไป");
+ const extraText=
+  "เวลาที่ใช้: "+timeLabel+"\n"+paceLabel+
+  (!ok&&time<90000
+   ?"\n\nข้อควรระวัง: ใช้เวลาค่อนข้างเร็วแต่ยังตอบผิด ควรอ่านโจทย์และตรวจทานคำตอบให้รอบคอบก่อนยืนยัน เพราะการทำเร็วแต่ตอบผิดจะไม่ได้คะแนน"
+   :"");
+
+ $("feedbackExtraWrap").classList.toggle("hidden",!hasReview);
+ if(hasReview){
+  $("feedbackText").textContent+="\n\n"+extraText;
+ }else{
+  $("feedbackText").textContent+="\n\n"+extraText;
+ }
 }
 
 function nextAfterFeedback(){
  $("feedback").classList.remove("show");
-
- if(!results[results.length-1].ok&&
-    currentQ.reviewQ&&currentQ.reviewOpts.length>=2){
-  openReview();
-  return;
- }
  nextQuestion();
 }
 
@@ -741,7 +769,6 @@ function openReview(){
  $("revealBtn").disabled=true;
  $("reviewOptions").innerHTML="";
 
- // แสดงเฉพาะตัวเลือกที่เลือก/กำหนดมา โดยไม่ใส่ ก และ ข
  currentQ.reviewOpts.forEach((o,i)=>{
   const b=document.createElement("button");
   b.type="button";
@@ -769,7 +796,6 @@ function revealReview(){
  if(reviewSelected<0||reviewRevealed)return;
  reviewRevealed=true;
 
- // ล็อกตัวเลือกทั้งหมดไม่ให้กดเปลี่ยนคำตอบได้อีก
  document.querySelectorAll("#reviewOptions .option").forEach((btn,i)=>{
   btn.disabled=true;
   btn.classList.add("locked");
@@ -787,6 +813,34 @@ function revealReview(){
 
  $("revealBtn").classList.add("hidden");
  $("reviewNext").classList.remove("hidden");
+}
+
+function openInspect(fromPopupId){
+ if(!currentQ)return;
+ returnPopupId=fromPopupId;
+ $(fromPopupId).classList.remove("show");
+
+ $("inspectMeta").textContent=`${currentQ.subject} • ข้อ ${idx+1}`;
+ $("inspectQuestion").textContent=currentQ.question;
+ $("inspectOptions").innerHTML="";
+
+ currentQ.options.forEach((o,i)=>{
+  const d=document.createElement("div");
+  d.className="option locked"+(i===selected?" selected":"");
+  d.innerHTML=`<span class="letter">${LETTERS[i]}</span><span></span>`;
+  d.lastElementChild.textContent=o;
+  $("inspectOptions").appendChild(d);
+ });
+
+ $("inspect").classList.add("show");
+}
+
+function closeInspect(){
+ $("inspect").classList.remove("show");
+ if(returnPopupId){
+  $(returnPopupId).classList.add("show");
+  returnPopupId=null;
+ }
 }
 
 function nextQuestion(){
@@ -835,6 +889,13 @@ $("shuffleBtn").onclick=shuffleSubjects;
 $("startBtn").onclick=startExam;
 $("submitBtn").onclick=submitAnswer;
 $("feedbackNext").onclick=nextAfterFeedback;
+$("feedbackReviewBtn").onclick=()=>{
+ $("feedback").classList.remove("show");
+ openReview();
+};
+$("feedbackInspectBtn").onclick=()=>openInspect("feedback");
+$("reviewInspectBtn").onclick=()=>openInspect("review");
+$("inspectBackBtn").onclick=closeInspect;
 $("revealBtn").onclick=revealReview;
 $("reviewNext").onclick=nextQuestion;
 
@@ -842,6 +903,7 @@ $("restartBtn").onclick=()=>{
  clearInterval(tick);
  $("feedback").classList.remove("show");
  $("review").classList.remove("show");
+ $("inspect").classList.remove("show");
  show("welcome","back");
 };
 
