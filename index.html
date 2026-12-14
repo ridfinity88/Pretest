@@ -242,6 +242,12 @@ h2{margin:0 0 8px;font-size:clamp(22px,4vw,30px)}
 .stat:hover{transform:translateY(-2px)}
 .stat small{color:var(--muted)}
 .stat strong{display:block;font-size:24px;margin-top:4px}
+.subject-summary{
+  display:flex;flex-wrap:wrap;gap:10px 18px;
+  background:#192942;border:1px solid #2d4363;border-radius:14px;
+  padding:13px 16px;margin:0 0 18px;font-size:14px;color:#dce7f5;
+}
+.subject-summary-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{padding:11px 8px;text-align:left;border-bottom:1px solid #2b3e57}
 th{color:#9eb2cb}
@@ -318,6 +324,7 @@ td{color:#dce7f5}
     <div class="stat"><small>เวลาทำข้อสอบ</small><strong id="totalTime">00:00</strong></div>
     <div class="stat"><small>ตอบถูก</small><strong id="correctStat">0%</strong></div>
    </div>
+   <div class="subject-summary" id="subjectSummary"></div>
    <div style="overflow:auto">
     <table>
      <thead><tr><th>ข้อ</th><th>วิชา</th><th>ผล</th><th>เวลาที่ใช้</th><th>ประเมินเวลา</th></tr></thead>
@@ -364,6 +371,7 @@ td{color:#dce7f5}
    <button class="btn primary" id="revealBtn" disabled>เฉลย</button>
    <button class="btn primary hidden" id="reviewNext">ไปข้อถัดไป</button>
   </div>
+  <div class="feedback-timing-note hidden" id="reviewTimingNote"></div>
  </div>
 </div>
 
@@ -755,6 +763,12 @@ function submitAnswer(){
   $("feedbackReviewBtn").classList.remove("hidden");
   $("feedbackTimingNote").classList.add("hidden");
   $("feedbackTimingNote").textContent="";
+  $("reviewTimingNote").classList.remove("hidden");
+  $("reviewTimingNote").textContent=
+   "เวลาที่ใช้: "+timeLabel+"\n"+paceLabel+
+   (time<90000
+    ?"\n\nข้อควรระวัง: ใช้เวลาค่อนข้างเร็วแต่ยังตอบผิด ควรอ่านโจทย์และตรวจทานคำตอบให้รอบคอบก่อนยืนยัน เพราะการทำเร็วแต่ตอบผิดจะไม่ได้คะแนน"
+    :"");
  }else{
   $("feedbackNext").classList.remove("hidden");
   $("feedbackNext").textContent="ข้อต่อไป";
@@ -762,6 +776,8 @@ function submitAnswer(){
   $("feedbackTimingNote").classList.remove("hidden");
   $("feedbackTimingNote").textContent=
    "เวลาที่ใช้: "+timeLabel+"\n"+paceLabel;
+  $("reviewTimingNote").classList.add("hidden");
+  $("reviewTimingNote").textContent="";
  }
 }
 
@@ -872,6 +888,19 @@ function finish(){
  $("scoreStat").textContent=`${correct}/${total}`;
  $("correctStat").textContent=(total?Math.round(correct/total*100):0)+"%";
  $("totalTime").textContent=formatTime(totalMs);
+
+ const bySub={};
+ SUBJECTS.forEach(s=>bySub[s]={ok:0,wrong:0});
+ results.forEach(r=>{
+  if(!bySub[r.q.subject])bySub[r.q.subject]={ok:0,wrong:0};
+  if(r.ok)bySub[r.q.subject].ok++;
+  else bySub[r.q.subject].wrong++;
+ });
+
+ $("subjectSummary").innerHTML=SUBJECTS.map(s=>
+  `<span class="subject-summary-item"><span>${s}</span> <strong class="correct">✓${bySub[s].ok}</strong> <strong class="wrong">✕${bySub[s].wrong}</strong></span>`
+ ).join("");
+
  $("resultRows").innerHTML="";
 
  results.forEach((r,i)=>{
