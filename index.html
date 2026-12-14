@@ -874,6 +874,13 @@ function saveSummaryPopupAsPng(){
   ctx.fillText(line,42,boxY+26+i*25);
  });
 
+ ctx.save();
+ ctx.fillStyle="rgba(137,148,165,0.42)";
+ ctx.font="600 12px system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif";
+ ctx.textAlign="right";
+ ctx.fillText("RiD Finity",width-24,height-20);
+ ctx.restore();
+
  canvas.toBlob(blob=>{
   if(!blob)return;
   const url=URL.createObjectURL(blob);
