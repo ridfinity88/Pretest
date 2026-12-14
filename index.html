@@ -26,8 +26,6 @@ body{
 .wrap{width:min(920px,100%);margin:auto}
 .watermark{position:fixed;right:18px;bottom:12px;color:#8994a5;opacity:.42;font-size:11px;letter-spacing:1.2px;pointer-events:none;z-index:20}
 .exam-watermark{margin-top:16px;text-align:center;color:#8994a5;opacity:.42;font-size:12px;letter-spacing:1.4px;pointer-events:none;user-select:none}
-.setup-watermark-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:16px}
-.setup-watermark{margin-top:0;grid-column:2;justify-self:center}
 
 /* Top bar & Spinner */
 .top{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
@@ -39,6 +37,16 @@ body{
   border:1px solid var(--line);border-radius:30px;padding:7px 13px;
   white-space:nowrap;
 }
+.top-nav-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:12.5px;font-weight:750;color:#dceaff;
+  background:rgba(27,43,69,.9);
+  border:1px solid #39516f;border-radius:30px;padding:7px 14px;
+  white-space:nowrap;cursor:pointer;
+  transition:transform .14s var(--ease-duo),background .18s var(--ease-smooth),border-color .18s var(--ease-smooth);
+}
+.top-nav-btn:hover{transform:translateY(-1px);background:#263c5e;border-color:#587aa6}
+.top-nav-btn:active{transform:translateY(1px) scale(.98)}
 .pill{
   display:inline-flex;align-items:center;gap:8px;
   font-size:12.5px;color:var(--muted);
@@ -243,6 +251,14 @@ h2{margin:0 0 8px;font-size:clamp(22px,4vw,30px)}
 .modal .options{margin:14px 0}
 .hidden{display:none!important}
 
+.summary-popup-list{display:grid;gap:10px;margin:16px 0 6px}
+.summary-popup-item{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:#192942;border:1px solid #2d4363;border-radius:14px;
+  padding:12px 15px;font-size:14.5px;font-weight:750;color:#dceaff;
+}
+.summary-popup-counts{display:inline-flex;align-items:center;gap:12px;font-size:14px}
+
 /* Summary */
 .summarygrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}
 .stat{
@@ -281,11 +297,13 @@ td{color:#dce7f5}
 <div class="wrap">
  <div class="top">
   <div class="brand" id="brandSummary">
+   <button type="button" class="top-nav-btn" id="topHomeBtn">หน้าแรก</button>
    <span class="sub-pill"><span>คณิตศาสตร์</span> <strong class="correct">✓0</strong> <strong class="wrong">✕0</strong></span>
    <span class="sub-pill"><span>วิทยาศาสตร์</span> <strong class="correct">✓0</strong> <strong class="wrong">✕0</strong></span>
    <span class="sub-pill"><span>ภาษาอังกฤษ</span> <strong class="correct">✓0</strong> <strong class="wrong">✕0</strong></span>
    <span class="sub-pill"><span>ภาษาไทย</span> <strong class="correct">✓0</strong> <strong class="wrong">✕0</strong></span>
    <span class="sub-pill"><span>สังคมศึกษา</span> <strong class="correct">✓0</strong> <strong class="wrong">✕0</strong></span>
+   <button type="button" class="top-nav-btn" id="topSummaryBtn">สรุป</button>
   </div>
  </div>
 
@@ -298,7 +316,6 @@ td{color:#dce7f5}
    <div class="actions">
     <button class="btn primary" id="enterBtn" disabled>เข้าสู่ห้องสอบ</button>
    </div>
-   <div class="exam-watermark">RiD Finity</div>
   </div>
  </section>
 
@@ -310,9 +327,6 @@ td{color:#dce7f5}
    <div class="actions">
     <button class="btn secondary" id="shuffleBtn">⤨ สุ่มวิชา</button>
     <button class="btn primary" id="startBtn" disabled>เริ่มทำข้อสอบ</button>
-   </div>
-   <div class="setup-watermark-row">
-    <div class="exam-watermark setup-watermark">RiD Finity</div>
    </div>
   </div>
  </section>
@@ -357,12 +371,22 @@ td{color:#dce7f5}
    <div class="actions">
     <button class="btn secondary" id="restartBtn">กลับหน้าแรก</button>
    </div>
-   <div class="exam-watermark">RiD Finity</div>
   </div>
  </section>
 </div>
 
 <div class="watermark">RiD Finity</div>
+
+<div class="overlay" id="subjectSummaryPopup">
+ <div class="modal">
+  <div class="modal-head">
+   <h3 style="margin-right:auto;margin-bottom:0">สรุปผลรายวิชา</h3>
+   <button type="button" class="pop-top-btn" id="closeSubjectSummaryBtn">ปิด</button>
+  </div>
+  <p style="margin-top:4px">จำนวนข้อที่ทำถูกและผิดแยกตามรายวิชา</p>
+  <div class="summary-popup-list" id="subjectSummaryPopupList"></div>
+ </div>
+</div>
 
 <div class="overlay" id="feedback">
  <div class="modal">
@@ -661,7 +685,7 @@ function shuffleSubjects(){
  $("startBtn").disabled=bank.length===0;
 }
 
-function updateBrandSummary(){
+function getSubjectCounts(){
  const bySub={};
  SUBJECTS.forEach(s=>bySub[s]={ok:0,wrong:0});
  results.forEach(r=>{
@@ -669,9 +693,46 @@ function updateBrandSummary(){
   if(r.ok)bySub[r.q.subject].ok++;
   else bySub[r.q.subject].wrong++;
  });
- $("brandSummary").innerHTML=SUBJECTS.map(s=>
-  `<span class="sub-pill"><span>${s}</span> <strong class="correct">✓${bySub[s].ok}</strong> <strong class="wrong">✕${bySub[s].wrong}</strong></span>`
+ return bySub;
+}
+
+function bindTopNavEvents(){
+ $("topHomeBtn").onclick=goHome;
+ $("topSummaryBtn").onclick=openSubjectSummaryPopup;
+}
+
+function updateBrandSummary(){
+ const bySub=getSubjectCounts();
+ $("brandSummary").innerHTML=
+  `<button type="button" class="top-nav-btn" id="topHomeBtn">หน้าแรก</button>`+
+  SUBJECTS.map(s=>
+   `<span class="sub-pill"><span>${s}</span> <strong class="correct">✓${bySub[s].ok}</strong> <strong class="wrong">✕${bySub[s].wrong}</strong></span>`
+  ).join("")+
+  `<button type="button" class="top-nav-btn" id="topSummaryBtn">สรุป</button>`;
+ bindTopNavEvents();
+}
+
+function openSubjectSummaryPopup(){
+ const bySub=getSubjectCounts();
+ $("subjectSummaryPopupList").innerHTML=SUBJECTS.map(s=>
+  `<div class="summary-popup-item"><span>${s}</span><span class="summary-popup-counts"><strong class="correct">ถูก ${bySub[s].ok}</strong><strong class="wrong">ผิด ${bySub[s].wrong}</strong></span></div>`
  ).join("");
+ $("subjectSummaryPopup").classList.add("show");
+}
+
+function closeSubjectSummaryPopup(){
+ $("subjectSummaryPopup").classList.remove("show");
+}
+
+function goHome(){
+ clearInterval(tick);
+ results=[];
+ updateBrandSummary();
+ $("feedback").classList.remove("show");
+ $("review").classList.remove("show");
+ $("inspect").classList.remove("show");
+ $("subjectSummaryPopup").classList.remove("show");
+ show("welcome","back");
 }
 
 function startExam(){
@@ -812,9 +873,8 @@ function submitAnswer(){
   $("feedbackNext").classList.remove("hidden");
   $("feedbackNext").textContent="ข้อต่อไป";
   $("feedbackReviewBtn").classList.add("hidden");
-  $("feedbackTimingNote").classList.remove("hidden");
-  $("feedbackTimingNote").textContent=
-   "เวลาที่ใช้: "+timeLabel+"\n"+paceLabel;
+  $("feedbackTimingNote").classList.add("hidden");
+  $("feedbackTimingNote").textContent="";
  }
 }
 
@@ -926,13 +986,7 @@ function finish(){
  $("correctStat").textContent=(total?Math.round(correct/total*100):0)+"%";
  $("totalTime").textContent=formatTime(totalMs);
 
- const bySub={};
- SUBJECTS.forEach(s=>bySub[s]={ok:0,wrong:0});
- results.forEach(r=>{
-  if(!bySub[r.q.subject])bySub[r.q.subject]={ok:0,wrong:0};
-  if(r.ok)bySub[r.q.subject].ok++;
-  else bySub[r.q.subject].wrong++;
- });
+ const bySub=getSubjectCounts();
 
  $("subjectSummary").innerHTML=SUBJECTS.map(s=>
   `<span class="subject-summary-item"><span>${s}</span> <strong class="correct">✓${bySub[s].ok}</strong> <strong class="wrong">✕${bySub[s].wrong}</strong></span>`
@@ -955,6 +1009,9 @@ function finish(){
   $("resultRows").appendChild(tr);
  });
 }
+
+bindTopNavEvents();
+$("closeSubjectSummaryBtn").onclick=closeSubjectSummaryPopup;
 
 $("enterBtn").onclick=()=>{
  show("setup","forward");
@@ -980,15 +1037,7 @@ $("inspectBackBtn").onclick=closeInspect;
 $("revealBtn").onclick=revealReview;
 $("reviewNext").onclick=nextQuestion;
 
-$("restartBtn").onclick=()=>{
- clearInterval(tick);
- results=[];
- updateBrandSummary();
- $("feedback").classList.remove("show");
- $("review").classList.remove("show");
- $("inspect").classList.remove("show");
- show("welcome","back");
-};
+$("restartBtn").onclick=goHome;
 
 loadSheet();
 
