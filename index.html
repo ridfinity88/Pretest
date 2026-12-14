@@ -215,6 +215,7 @@ h2{margin:0 0 8px;font-size:clamp(22px,4vw,30px)}
 .overlay.show .modal{transform:translateY(0) scale(1);opacity:1}
 .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}
 .modal h3{font-size:24px;margin:0 0 8px}
+.modal h3 .verdict-icon{display:inline-flex;align-items:center;margin-left:8px;vertical-align:middle}
 .modal p{color:#c0cee0;line-height:1.75;white-space:pre-wrap}
 .status{font-size:13px;font-weight:800;letter-spacing:.5px;margin-bottom:8px}
 .correct{color:var(--green)}
@@ -335,7 +336,7 @@ td{color:#dce7f5}
 <div class="overlay" id="feedback">
  <div class="modal">
   <div class="modal-head">
-   <div class="status" id="feedbackStatus"></div>
+   <div class="status hidden" id="feedbackStatus"></div>
    <button type="button" class="pop-top-btn" id="feedbackInspectBtn">กลับไปดูคำถาม</button>
   </div>
   <h3 id="feedbackTitle"></h3>
@@ -727,9 +728,12 @@ function submitAnswer(){
  results.push({q:currentQ,ok,time});
 
  $("feedback").classList.add("show");
- $("feedbackStatus").className="status"+(ok?" correct":"");
- $("feedbackStatus").textContent=ok?"ANSWER CORRECT":"";
- $("feedbackTitle").textContent=ok?"ตอบถูกต้อง!":"ตอบไม่ถูกต้อง";
+ $("feedbackStatus").className="status hidden";
+ $("feedbackStatus").textContent="";
+ $("feedbackTitle").className=ok?"correct":"wrong";
+ $("feedbackTitle").innerHTML=ok
+  ?`ตอบถูกต้อง!<span class="verdict-icon correct" aria-hidden="true">✓</span>`
+  :`ตอบไม่ถูกต้อง<span class="verdict-icon wrong" aria-hidden="true">✕</span>`;
 
  $("feedbackText").textContent=ok
   ?"ยอดเยี่ยม คุณได้รับคะแนนในข้อนี้"
@@ -749,18 +753,15 @@ function submitAnswer(){
  if(!ok){
   $("feedbackNext").classList.add("hidden");
   $("feedbackReviewBtn").classList.remove("hidden");
-  $("feedbackTimingNote").classList.remove("hidden");
-  $("feedbackTimingNote").textContent=
-   "เวลาที่ใช้: "+timeLabel+"\n"+paceLabel+
-   (time<90000
-    ?"\n\nข้อควรระวัง: ใช้เวลาค่อนข้างเร็วแต่ยังตอบผิด ควรอ่านโจทย์และตรวจทานคำตอบให้รอบคอบก่อนยืนยัน เพราะการทำเร็วแต่ตอบผิดจะไม่ได้คะแนน"
-    :"");
+  $("feedbackTimingNote").classList.add("hidden");
+  $("feedbackTimingNote").textContent="";
  }else{
   $("feedbackNext").classList.remove("hidden");
   $("feedbackNext").textContent="ข้อต่อไป";
   $("feedbackReviewBtn").classList.add("hidden");
-  $("feedbackTimingNote").classList.add("hidden");
-  $("feedbackTimingNote").textContent="";
+  $("feedbackTimingNote").classList.remove("hidden");
+  $("feedbackTimingNote").textContent=
+   "เวลาที่ใช้: "+timeLabel+"\n"+paceLabel;
  }
 }
 
