@@ -25,6 +25,7 @@ body{
 }
 .wrap{width:min(920px,100%);margin:auto}
 .watermark{position:fixed;right:18px;bottom:12px;color:#8994a5;opacity:.42;font-size:11px;letter-spacing:1.2px;pointer-events:none;z-index:20}
+.exam-watermark{margin-top:16px;text-align:center;color:#8994a5;opacity:.42;font-size:12px;letter-spacing:1.4px;pointer-events:none;user-select:none}
 
 /* Top bar & Spinner */
 .top{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
@@ -111,7 +112,7 @@ h2{margin:0 0 8px;font-size:clamp(22px,4vw,30px)}
 .pop-top-btn{
   background:#22344e;color:#dceaff;border:1px solid #3d5678;
   border-radius:11px;padding:7px 12px;font-size:12.5px;font-weight:750;
-  cursor:pointer;flex:0 0 auto;
+  cursor:pointer;flex:0 0 auto;margin-left:auto;
   transition:transform .14s var(--ease-duo),background .18s var(--ease-smooth),border-color .18s var(--ease-smooth);
 }
 .pop-top-btn:hover{transform:translateY(-1px);background:#294060;border-color:#587aa6}
@@ -220,7 +221,7 @@ h2{margin:0 0 8px;font-size:clamp(22px,4vw,30px)}
   transition:transform .32s var(--ease-duo),opacity .24s var(--ease-smooth);
 }
 .overlay.show .modal{transform:translateY(0) scale(1);opacity:1}
-.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}
+.modal-head{display:flex;align-items:flex-start;justify-content:flex-end;gap:12px;margin-bottom:8px}
 .modal h3{font-size:24px;margin:0 0 8px}
 .modal h3 .verdict-icon{display:inline-flex;align-items:center;margin-left:8px;vertical-align:middle}
 .modal p{color:#c0cee0;line-height:1.75;white-space:pre-wrap}
@@ -327,6 +328,7 @@ td{color:#dce7f5}
    <div class="actions">
     <button class="btn primary" id="submitBtn" disabled>ยืนยันคำตอบ</button>
    </div>
+   <div class="exam-watermark">RiD Finity</div>
   </div>
  </section>
 
@@ -375,7 +377,6 @@ td{color:#dce7f5}
 <div class="overlay" id="review">
  <div class="modal">
   <div class="modal-head">
-   <div></div>
    <button type="button" class="pop-top-btn" id="reviewInspectBtn">กลับไปดูคำถาม</button>
   </div>
   <h3>คำถามจากคำอธิบาย</h3>
@@ -393,7 +394,7 @@ td{color:#dce7f5}
 <div class="overlay" id="inspect">
  <div class="modal">
   <div class="modal-head">
-   <div class="qnum" id="inspectMeta"></div>
+   <div class="qnum" id="inspectMeta" style="margin-right:auto"></div>
    <button type="button" class="pop-top-btn" id="inspectBackBtn">กลับ</button>
   </div>
   <h3 id="inspectQuestion"></h3>
@@ -788,13 +789,14 @@ function submitAnswer(){
    ?"ใช้เวลามากกว่าเกณฑ์ ควรฝึกบริหารเวลา"
    :"ใช้เวลาตามเกณฑ์ 1.5 นาที";
 
+ $("reviewTimingNote").classList.add("hidden");
+ $("reviewTimingNote").textContent="";
+
  if(!ok){
   $("feedbackNext").classList.add("hidden");
   $("feedbackReviewBtn").classList.remove("hidden");
-  $("feedbackTimingNote").classList.add("hidden");
-  $("feedbackTimingNote").textContent="";
-  $("reviewTimingNote").classList.remove("hidden");
-  $("reviewTimingNote").textContent=
+  $("feedbackTimingNote").classList.remove("hidden");
+  $("feedbackTimingNote").textContent=
    "เวลาที่ใช้: "+timeLabel+"\n"+paceLabel+
    (time<90000
     ?"\n\nข้อควรระวัง: ใช้เวลาค่อนข้างเร็วแต่ยังตอบผิด ควรอ่านโจทย์และตรวจทานคำตอบให้รอบคอบก่อนยืนยัน เพราะการทำเร็วแต่ตอบผิดจะไม่ได้คะแนน"
@@ -803,11 +805,8 @@ function submitAnswer(){
   $("feedbackNext").classList.remove("hidden");
   $("feedbackNext").textContent="ข้อต่อไป";
   $("feedbackReviewBtn").classList.add("hidden");
-  $("feedbackTimingNote").classList.remove("hidden");
-  $("feedbackTimingNote").textContent=
-   "เวลาที่ใช้: "+timeLabel+"\n"+paceLabel;
-  $("reviewTimingNote").classList.add("hidden");
-  $("reviewTimingNote").textContent="";
+  $("feedbackTimingNote").classList.add("hidden");
+  $("feedbackTimingNote").textContent="";
  }
 }
 
