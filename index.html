@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080f1c">
+  <title>HAO2C Line Dashboard</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080f1c;
+      --surface: #101b2b;
+      --surface-2: #142238;
+      --surface-3: #1a2b43;
+      --line: rgba(148, 171, 202, .16);
+      --text: #edf4ff;
+      --muted: #91a4bd;
+      --accent: #39b7ff;
+      --accent-2: #167bd1;
+      --featured-accent: #f59e0b;
+      --glow: rgba(38, 166, 255, .18);
+      --shadow: 0 4px 14px rgba(0, 0, 0, .24);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { height: 100%; background: var(--bg); }
+    body {
+      margin: 0;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 0 16px 12px;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 15% -10%, rgba(24, 112, 180, .19), transparent 38%),
+        radial-gradient(ellipse at 90% 0%, rgba(20, 74, 132, .13), transparent 32%),
+        var(--bg);
+      font-family: Inter, "Segoe UI", Tahoma, Arial, "Noto Sans Thai", sans-serif;
+    }
+
+    .topbar {
+      width: 100%;
+      max-width: 1840px;
+      height: 54px;
+      flex: 0 0 54px;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-mark {
+      width: 34px; height: 34px; flex: 0 0 34px;
+      display: grid; place-items: center;
+      border: 1px solid rgba(57, 183, 255, .35);
+      border-radius: 10px;
+      color: var(--accent);
+      background: linear-gradient(145deg, rgba(57,183,255,.18), rgba(22,123,209,.07));
+      box-shadow: 0 0 18px var(--glow);
+    }
+    .brand-mark svg { width: 18px; height: 18px; }
+    .brand {
+      min-width: 0;
+      font-size: clamp(16px, 1.6vw, 21px);
+      font-weight: 750;
+      letter-spacing: .2px;
+      line-height: 1.15;
+    }
+    .brand-subtitle {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .home-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      height: 34px; padding: 0 13px;
+      color: #eaf7ff; text-decoration: none; white-space: nowrap;
+      border: 1px solid rgba(57,183,255,.35);
+      border-radius: 9px;
+      background: linear-gradient(135deg, #147fc5, #105b9b);
+      box-shadow: 0 4px 14px rgba(0, 111, 190, .2);
+      font-size: 12px; font-weight: 700;
+      transition: .2s ease;
+    }
+    .home-btn:hover { filter: brightness(1.13); transform: translateY(-1px); }
+    .home-btn svg { width: 15px; height: 15px; fill: currentColor; }
+
+    .page-tabs {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px; border: 1px solid var(--line);
+      border-radius: 9px; background: rgba(16, 27, 43, .9);
+    }
+    .tab {
+      min-width: 72px; height: 28px; padding: 0 12px;
+      border: 0; border-radius: 6px;
+      color: var(--muted); background: transparent;
+      font: inherit; font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: .2s ease;
+    }
+    .tab:hover { color: var(--text); background: rgba(255,255,255,.05); }
+    .tab.active {
+      color: #fff;
+      background: linear-gradient(135deg, #168bd2, #1263a7);
+      box-shadow: 0 2px 8px rgba(0, 124, 210, .22);
+    }
+
+    main {
+      width: 100%;
+      max-width: 1840px;
+      margin: 0 auto;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    #page1 {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: 1.25fr 10fr;
+      gap: 8px;
+    }
+
+    .featured-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      min-height: 0;
+    }
+
+    /* 11 คอลัมน์ต่อแถว: คอลัมน์แรกคือ Power Meter1..10 และ 10 คอลัมน์ถัดไปคือกล่องข้อมูล */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.15fr repeat(10, minmax(0, 1fr));
+      grid-template-rows: repeat(10, minmax(0, 1fr));
+      gap: 6px;
+      min-height: 0;
+    }
+
+    .tile {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 5px 8px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: linear-gradient(150deg, rgba(23, 39, 60, .98), rgba(14, 25, 41, .98));
+      box-shadow: var(--shadow);
+      transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    .tile::before {
+      content: ""; position: absolute; top: 0; left: 10px; right: 10px;
+      height: 1.5px; border-radius: 0 0 3px 3px;
+      background: linear-gradient(90deg, transparent, rgba(57,183,255,.8), transparent);
+      opacity: .65;
+    }
+    .tile:hover {
+      transform: translateY(-1px);
+      border-color: rgba(57,183,255,.45);
+      z-index: 2;
+    }
+
+    /* กล่องข้อมูลที่เป็นปุ่มกด */
+    .tile.data-tile {
+      cursor: pointer;
+      user-select: none;
+    }
+    .tile.data-tile:active {
+      transform: scale(0.985);
+    }
+    .tile.data-tile:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    /* กล่องด้านซ้ายของแถวที่ 2-11 (Power Meter1 - Power Meter10): สีเด่นชัดและข้อความอยู่ตรงกลาง */
+    .tile.meter-label {
+      justify-content: center;
+      align-items: center;
+      padding: 4px 6px;
+      border: 1.5px solid rgba(251, 191, 36, 0.85);
+      background: linear-gradient(145deg, rgba(120, 53, 15, .96), rgba(69, 26, 3, .98));
+      box-shadow: 0 4px 16px rgba(0, 0, 0, .32), inset 0 0 14px rgba(251, 191, 36, .18);
+    }
+    .tile.meter-label::before {
+      height: 2px;
+      opacity: 1;
+      background: linear-gradient(90deg, transparent, #fde047, transparent);
+    }
+    .tile.meter-label:hover {
+      border-color: #fde047;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .38), 0 0 14px rgba(251, 191, 36, .35);
+    }
+    .meter-label-text {
+      width: 100%;
+      text-align: center;
+      color: #fef08a;
+      font-size: clamp(10.5px, 0.92vw, 14px);
+      font-weight: 800;
+      letter-spacing: .25px;
+      line-height: 1.15;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* สีกลุ่มที่ 2 (กล่องที่ 4, 5, 6 ของแถวที่ 2-11): เขียวมรกต */
+    .tile.col-group-456 {
+      border-color: rgba(16, 185, 129, 0.52);
+      background: linear-gradient(150deg, rgba(16, 48, 44, .98), rgba(11, 29, 36, .98));
+    }
+    .tile.col-group-456::before {
+      background: linear-gradient(90deg, transparent, rgba(16, 185, 129, .85), transparent);
+      opacity: .8;
+    }
+    .tile.col-group-456:hover {
+      border-color: rgba(52, 211, 153, .85);
+    }
+    .tile.col-group-456 .tile-meta {
+      color: #6ee7b7;
+    }
+
+    /* สีกลุ่มที่ 3 (กล่องที่ 7, 8, 9 ของแถวที่ 2-11): ม่วง */
+    .tile.col-group-789 {
+      border-color: rgba(168, 85, 247, 0.52);
+      background: linear-gradient(150deg, rgba(37, 23, 56, .98), rgba(17, 21, 43, .98));
+    }
+    .tile.col-group-789::before {
+      background: linear-gradient(90deg, transparent, rgba(168, 85, 247, .85), transparent);
+      opacity: .8;
+    }
+    .tile.col-group-789:hover {
+      border-color: rgba(192, 132, 252, .85);
+    }
+    .tile.col-group-789 .tile-meta {
+      color: #d8b4fe;
+    }
+
+    /* สีกลุ่มที่ 4 (กล่องที่ 10 ของแถวที่ 2-11): ฟ้าเทอร์ควอยซ์ / Cyan */
+    .tile.col-group-10 {
+      border-color: rgba(6, 182, 212, 0.62);
+      background: linear-gradient(150deg, rgba(13, 49, 64, .98), rgba(10, 29, 44, .98));
+    }
+    .tile.col-group-10::before {
+      background: linear-gradient(90deg, transparent, rgba(34, 211, 238, .92), transparent);
+      opacity: .9;
+    }
+    .tile.col-group-10:hover {
+      border-color: rgba(34, 211, 238, .92);
+    }
+    .tile.col-group-10 .tile-meta {
+      color: #67e8f9;
+    }
+
+    .tile.featured {
+      padding: 7px 11px;
+      border: 1.5px solid rgba(245, 158, 11, 0.7);
+      border-radius: 10px;
+      background: linear-gradient(145deg, rgba(38, 35, 32, .96), rgba(16, 25, 40, .99));
+      box-shadow: 0 4px 16px rgba(0, 0, 0, .28), 0 0 12px rgba(245, 158, 11, .14);
+    }
+    .tile.featured::before {
+      height: 2.5px;
+      opacity: 1;
+      background: linear-gradient(90deg, transparent, #fbbf24, transparent);
+    }
+    .tile.featured:hover {
+      border-color: #fbbf24;
+      box-shadow: 0 6px 18px rgba(0,0,0,.35), 0 0 16px rgba(245, 158, 11, .28);
+    }
+
+    .tile-meta {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 6px; min-width: 0;
+      color: #9eb5ce;
+      font-size: clamp(9.5px, 0.72vw, 11px);
+      font-weight: 700;
+      letter-spacing: .2px;
+      line-height: 1.1;
+    }
+    .tile.featured .tile-meta {
+      font-size: clamp(11px, 0.85vw, 13px);
+      color: #fde68a;
+    }
+    .tile-meta span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tile-meta .a-label { text-align: left; }
+    .tile-meta .center-label { flex: 1; text-align: center; }
+    .tile-meta .b-label { text-align: right; }
+
+    .tile-value {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #fffbeb;
+      font-size: clamp(14px, 1.35vw, 21px);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: .2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tile:not(.featured) .tile-value {
+      font-size: clamp(11px, 0.95vw, 15px);
+      color: #dbeaff;
+    }
+
+    #page2 { flex: 1; display: flex; }
+    .page-placeholder {
+      flex: 1;
+      display: grid; place-items: center; padding: 30px;
+      color: var(--muted); text-align: center;
+      border: 1px dashed rgba(148,171,202,.25);
+      border-radius: 14px; background: rgba(16,27,43,.55);
+    }
+    .page-placeholder strong { color: var(--text); font-size: 18px; }
+
+    /* ===================== POPUP กราฟเกือบเต็มหน้าจอ ===================== */
+    .chart-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5vh 2.5vw;
+      background: rgba(4, 9, 18, .78);
+      backdrop-filter: blur(6px);
+    }
+    .chart-modal-dialog {
+      width: 95vw;
+      height: 95vh;
+      max-width: 1800px;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 22px 20px;
+      border: 1px solid rgba(57, 183, 255, .32);
+      border-radius: 16px;
+      background: linear-gradient(160deg, rgba(20, 34, 56, .99), rgba(10, 18, 31, .99));
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .65);
+    }
+    .chart-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+      flex: 0 0 auto;
+    }
+    .chart-modal-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .chart-modal-title {
+      margin: 0;
+      font-size: clamp(18px, 1.8vw, 24px);
+      font-weight: 800;
+      color: var(--text);
+    }
+    .chart-close-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 16px;
+      border: 1px solid rgba(248, 113, 113, .45);
+      border-radius: 10px;
+      background: rgba(127, 29, 29, .45);
+      color: #fecaca;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .15s ease;
+      flex: 0 0 auto;
+    }
+    .chart-close-btn:hover {
+      background: rgba(185, 28, 28, .75);
+      border-color: #fca5a5;
+      color: #fff;
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(7, 14, 26, .75);
+      overflow: hidden;
+    }
+    #lineChartCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    @media (max-width: 1100px) {
+      body {
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+        padding: 0 14px 24px;
+      }
+      #page1 { display: block; }
+      .featured-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin-bottom: 10px;
+      }
+      .dashboard-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-rows: auto;
+      }
+      .tile { min-height: 76px; padding: 8px 10px; }
+      .tile.featured { min-height: 94px; }
+      .chart-modal-dialog {
+        width: 96vw;
+        height: 92vh;
+        padding: 14px;
+      }
+    }
+
+    @media (max-width: 650px) {
+      body { padding: 0 10px 24px; }
+      .topbar {
+        height: auto;
+        flex: none;
+        padding: 10px 0;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .brand-mark { width: 32px; height: 32px; flex-basis: 32px; }
+      .brand { font-size: 16px; }
+      .brand-subtitle { font-size: 9px; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .home-btn { height: 32px; padding: 0 10px; font-size: 11px; }
+      .page-tabs { flex: 1; }
+      .tab { flex: 1; min-width: 0; height: 26px; font-size: 11px; }
+      .featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+      .dashboard-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+      .tile { min-height: 72px; padding: 7px 8px; }
+      .tile.featured { min-height: 86px; }
+      .tile-meta { font-size: 10px; }
+      .tile-value { font-size: 15px; }
+      .tile:not(.featured) .tile-value { font-size: 13px; }
+    }
+
+    @media (max-width: 370px) {
+      .featured-grid, .dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 19V5l9 8 9-8v14"/><path d="M7 19v-5m10 5v-5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand">HAO2C Line Dashboard</div>
+        <div class="brand-subtitle">RiD FINITY Designed</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <a class="home-btn" href="https://ridfinity88.github.io/Machine-Plant2-Dashboard/index.html" aria-label="กลับไปหน้าแรก">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 11h2.7v9h5.2v-5.8h3.2V20h5.2v-9h2.7L12 3z"/></svg>
+        หน้าแรก
+      </a>
+      <nav class="page-tabs" aria-label="เลือกหน้า Dashboard">
+        <button class="tab active" type="button" data-page="page1">หน้า 1</button>
+        <button class="tab" type="button" data-page="page2">หน้า 2</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="page1">
+      <div class="featured-grid" id="featuredGrid"></div>
+      <div class="dashboard-grid" id="dashboardGrid"></div>
+    </section>
+
+    <section id="page2" hidden>
+      <div class="page-placeholder">
+        <div>
+          <strong>หน้า 2</strong>
+          <div style="margin-top:8px">พื้นที่สำหรับพัฒนาหน้า Dashboard เพิ่มเติม</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- POPUP แสดงกราฟเส้นเกือบเต็มหน้าจอ -->
+  <div class="chart-modal-backdrop" id="chartModal" hidden role="dialog" aria-modal="true" aria-labelledby="chartModalTitle">
+    <div class="chart-modal-dialog">
+      <div class="chart-modal-header">
+        <div class="chart-modal-title-wrap">
+          <h2 class="chart-modal-title" id="chartModalTitle">กราฟแสดงข้อมูล</h2>
+        </div>
+        <button class="chart-close-btn" type="button" id="closeChartModal" aria-label="ปิดหน้าต่าง">
+          ✕ ปิด
+        </button>
+      </div>
+      <div class="chart-canvas-wrap">
+        <canvas id="lineChartCanvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===================== ตั้งค่าการดึงข้อมูล =====================
+    const WEB_APP_URL = "";
+    const SPREADSHEET_ID = "1lhYka2bJqX942P1YM7NswWeHCLRMvhb2LwO9lmZMfVM";
+    const SHEET_NAME = "Dashboard";
+
+    // อัปเดตข้อมูลอัตโนมัติทุก 30 วินาที
+    const REFRESH_INTERVAL_MS = 30000;
+
+    // ===================== ตั้งค่ารายกล่องแบบแก้ไขง่าย =====================
+    // รูปแบบ: BOXn: ["ชื่อ A", "ชื่อ B", "ช่องข้อมูลใน Google Sheet"]
+    // ตัวอย่าง: BOX1: ["ขนม", "ชิ้น", "B7"]
+    const BOX_CONFIG = (() => {
+      const FIRST_ROW_COUNT = 6;
+      const OTHER_ROWS = 10;
+      const OTHER_COLUMNS = 10;
+      const TOTAL = FIRST_ROW_COUNT + (OTHER_ROWS * OTHER_COLUMNS); // 106 กล่อง
+
+      const config = {};
+      for (let i = 0; i < TOTAL; i++) {
+        let colNum = i + 2; // 2 = B
+        let colLetters = "";
+        while (colNum > 0) {
+          const rem = (colNum - 1) % 26;
+          colLetters = String.fromCharCode(65 + rem) + colLetters;
+          colNum = Math.floor((colNum - 1) / 26);
+        }
+        config[`BOX${i + 1}`] = [`A${i + 1}`, `B${i + 1}`, `${colLetters}7`];
+      }
+      return config;
+    })();
+
+    // Power Meter Total
+    BOX_CONFIG.BOX1 = ["Current Total", "A", "DV7"];
+    BOX_CONFIG.BOX2 = ["Power Total", "W", "DW7"];
+    BOX_CONFIG.BOX3 = ["Temp IN", "C", "DR7"];
+    BOX_CONFIG.BOX4 = ["Temp Out", "C", "DS7"];
+    BOX_CONFIG.BOX5 = ["Hood IN", "RPM", "DT7"];
+    BOX_CONFIG.BOX6 = ["Hood Out", "RPM", "DU7"];
+    // Power Meter 1
+    BOX_CONFIG.BOX7 = ["Volt L1", "V", "B7"];
+    BOX_CONFIG.BOX8 = ["Volt L2", "V", "C7"];
+    BOX_CONFIG.BOX9 = ["Volt L3", "V", "D7"];
+    BOX_CONFIG.BOX10 = ["Current L1", "A", "E7"];
+    BOX_CONFIG.BOX11 = ["Current L2", "A", "F7"];
+    BOX_CONFIG.BOX12 = ["Current L3", "A", "G7"];
+    BOX_CONFIG.BOX13 = ["Power L1", "W", "I7"];
+    BOX_CONFIG.BOX14 = ["Power L2", "W", "J7"];
+    BOX_CONFIG.BOX15 = ["Power L3", "W", "K7"];
+    BOX_CONFIG.BOX16 = ["kWh", "unit", "M7"];
+    // Power Meter 2
+    BOX_CONFIG.BOX17 = ["Volt L1", "V", "N7"];
+    BOX_CONFIG.BOX18 = ["Volt L2", "V", "O7"];
+    BOX_CONFIG.BOX19 = ["Volt L3", "V", "P7"];
+    BOX_CONFIG.BOX20 = ["Current L1", "A", "Q7"];
+    BOX_CONFIG.BOX21 = ["Current L2", "A", "R7"];
+    BOX_CONFIG.BOX22 = ["Current L3", "A", "S7"];
+    BOX_CONFIG.BOX23 = ["Power L1", "W", "U7"];
+    BOX_CONFIG.BOX24 = ["Power L2", "W", "V7"];
+    BOX_CONFIG.BOX25 = ["Power L3", "W", "W7"];
+    BOX_CONFIG.BOX26 = ["kWh", "unit", "Y7"];
+    // Power Meter 3
+    BOX_CONFIG.BOX27 = ["Volt L1", "V", "Z7"];
+    BOX_CONFIG.BOX28 = ["Volt L2", "V", "AA7"];
+    BOX_CONFIG.BOX29 = ["Volt L3", "V", "AB7"];
+    BOX_CONFIG.BOX30 = ["Current L1", "A", "AC7"];
+    BOX_CONFIG.BOX31 = ["Current L2", "A", "AD7"];
+    BOX_CONFIG.BOX32 = ["Current L3", "A", "AE7"];
+    BOX_CONFIG.BOX33 = ["Power L1", "W", "AG7"];
+    BOX_CONFIG.BOX34 = ["Power L2", "W", "AH7"];
+    BOX_CONFIG.BOX35 = ["Power L3", "W", "AI7"];
+    BOX_CONFIG.BOX36 = ["kWh", "unit", "AK7"];
+    // Power Meter 4
+    BOX_CONFIG.BOX37 = ["Volt L1", "V", "AL7"];
+    BOX_CONFIG.BOX38 = ["Volt L2", "V", "AM7"];
+    BOX_CONFIG.BOX39 = ["Volt L3", "V", "AN7"];
+    BOX_CONFIG.BOX40 = ["Current L1", "A", "AO7"];
+    BOX_CONFIG.BOX41 = ["Current L2", "A", "AP7"];
+    BOX_CONFIG.BOX42 = ["Current L3", "A", "AQ7"];
+    BOX_CONFIG.BOX43 = ["Power L1", "W", "AS7"];
+    BOX_CONFIG.BOX44 = ["Power L2", "W", "AT7"];
+    BOX_CONFIG.BOX45 = ["Power L3", "W", "AU7"];
+    BOX_CONFIG.BOX46 = ["kWh", "unit", "AW7"];
+    // Power Meter 5
+    BOX_CONFIG.BOX47 = ["Volt L1", "V", "AX7"];
+    BOX_CONFIG.BOX48 = ["Volt L2", "V", "AY7"];
+    BOX_CONFIG.BOX49 = ["Volt L3", "V", "AZ7"];
+    BOX_CONFIG.BOX50 = ["Current L1", "A", "BA7"];
+    BOX_CONFIG.BOX51 = ["Current L2", "A", "BB7"];
+    BOX_CONFIG.BOX52 = ["Current L3", "A", "BC7"];
+    BOX_CONFIG.BOX53 = ["Power L1", "W", "BE7"];
+    BOX_CONFIG.BOX54 = ["Power L2", "W", "BF7"];
+    BOX_CONFIG.BOX55 = ["Power L3", "W", "BG7"];
+    BOX_CONFIG.BOX56 = ["kWh", "unit", "BI7"];
+    // Power Meter 6
+    BOX_CONFIG.BOX57 = ["Volt L1", "V", "BJ7"];
+    BOX_CONFIG.BOX58 = ["Volt L2", "V", "BK7"];
+    BOX_CONFIG.BOX59 = ["Volt L3", "V", "BL7"];
+    BOX_CONFIG.BOX60 = ["Current L1", "A", "BM7"];
+    BOX_CONFIG.BOX61 = ["Current L2", "A", "BN7"];
+    BOX_CONFIG.BOX62 = ["Current L3", "A", "BO7"];
+    BOX_CONFIG.BOX63 = ["Power L1", "W", "BQ7"];
+    BOX_CONFIG.BOX64 = ["Power L2", "W", "BR7"];
+    BOX_CONFIG.BOX65 = ["Power L3", "W", "BS7"];
+    BOX_CONFIG.BOX66 = ["kWh", "unit", "BU7"];
+    // Power Meter 7
+    BOX_CONFIG.BOX67 = ["Volt L1", "V", "BV7"];
+    BOX_CONFIG.BOX68 = ["Volt L2", "V", "BW7"];
+    BOX_CONFIG.BOX69 = ["Volt L3", "V", "BX7"];
+    BOX_CONFIG.BOX70 = ["Current L1", "A", "BY7"];
+    BOX_CONFIG.BOX71 = ["Current L2", "A", "BZ7"];
+    BOX_CONFIG.BOX72 = ["Current L3", "A", "CA7"];
+    BOX_CONFIG.BOX73 = ["Power L1", "W", "CC7"];
+    BOX_CONFIG.BOX74 = ["Power L2", "W", "CD7"];
+    BOX_CONFIG.BOX75 = ["Power L3", "W", "CE7"];
+    BOX_CONFIG.BOX76 = ["kWh", "unit", "CG7"];
+    // Power Meter 8
+    BOX_CONFIG.BOX77 = ["Volt L1", "V", "CH7"];
+    BOX_CONFIG.BOX78 = ["Volt L2", "V", "CI7"];
+    BOX_CONFIG.BOX79 = ["Volt L3", "V", "CJ7"];
+    BOX_CONFIG.BOX80 = ["Current L1", "A", "CK7"];
+    BOX_CONFIG.BOX81 = ["Current L2", "A", "CL7"];
+    BOX_CONFIG.BOX82 = ["Current L3", "A", "CM7"];
+    BOX_CONFIG.BOX83 = ["Power L1", "W", "CO7"];
+    BOX_CONFIG.BOX84 = ["Power L2", "W", "CP7"];
+    BOX_CONFIG.BOX85 = ["Power L3", "W", "CQ7"];
+    BOX_CONFIG.BOX86 = ["kWh", "unit", "CS7"];
+    // Power Meter 9
+    BOX_CONFIG.BOX87 = ["Volt L1", "V", "CT7"];
+    BOX_CONFIG.BOX88 = ["Volt L2", "V", "CU7"];
+    BOX_CONFIG.BOX89 = ["Volt L3", "V", "CV7"];
+    BOX_CONFIG.BOX90 = ["Current L1", "A", "CW7"];
+    BOX_CONFIG.BOX91 = ["Current L2", "A", "CX7"];
+    BOX_CONFIG.BOX92 = ["Current L3", "A", "CY7"];
+    BOX_CONFIG.BOX93 = ["Power L1", "W", "DA7"];
+    BOX_CONFIG.BOX94 = ["Power L2", "W", "DB7"];
+    BOX_CONFIG.BOX95 = ["Power L3", "W", "DC7"];
+    BOX_CONFIG.BOX96 = ["kWh", "unit", "DE7"];
+    // Power Meter 10
+    BOX_CONFIG.BOX97 = ["Volt L1", "V", "DF7"];
+    BOX_CONFIG.BOX98 = ["Volt L2", "V", "DG7"];
+    BOX_CONFIG.BOX99 = ["Volt L3", "V", "DH7"];
+    BOX_CONFIG.BOX100 = ["Current L1", "A", "DI7"];
+    BOX_CONFIG.BOX101 = ["Current L2", "A", "DJ7"];
+    BOX_CONFIG.BOX102 = ["Current L3", "A", "DK7"];
+    BOX_CONFIG.BOX103 = ["Power L1", "W", "DM7"];
+    BOX_CONFIG.BOX104 = ["Power L2", "W", "DN7"];
+    BOX_CONFIG.BOX105 = ["Power L3", "W", "DO7"];
+    BOX_CONFIG.BOX106 = ["kWh", "unit", "DQ7"];
+
+    const boxEntries = Object.entries(BOX_CONFIG);
+    const TOTAL_TILES = boxEntries.length; // 106 กล่องข้อมูล
+    const FIRST_ROW_COUNT = 6;
+    const OTHER_ROWS = 10;
+    const OTHER_COLUMNS = 10;
+
+    // ===================== ตั้งค่าเซลล์กราฟ 60 นาทีของแต่ละ Box =====================
+    // รูปแบบ: BOXn: ["A1", "A2", "A3", ..., "A60"] (ดัชนี 0 = นาทีที่ 1, ดัชนี 59 = นาทีที่ 60)
+    // แก้ไขค่าเริ่มต้นของแต่ละ Box ด้านล่างได้โดยตรง
+    const CHART_SERIES_CONFIG = (() => {
+      const cfg = {};
+      for (let i = 0; i < TOTAL_TILES; i++) {
+        const boxKey = `BOX${i + 1}`;
+        const cells60 = [];
+        for (let m = 1; m <= 60; m++) {
+          cells60.push(`A${m}`);
+        }
+        cfg[boxKey] = cells60;
+      }
+      return cfg;
+    })();
+
+    // ตัวอย่างการตั้งค่าเฉพาะ Box แบบระบุรายช่อง 1 ถึง 60:   
+    const BOX_COLUMN_MAP = {
+    BOX1: "DV",
+    BOX2: "DW",
+    BOX3: "DR",
+    BOX4: "DS",
+    BOX5: "DT",
+    BOX6: "DU",
+    BOX7: "B",
+    BOX8: "C",
+    BOX9: "D",
+    BOX10: "E",
+    BOX11: "F",
+    BOX12: "G",
+    BOX13: "I",
+    BOX14: "J",
+    BOX15: "K",
+    BOX16: "M",
+    BOX17: "N",
+    BOX18: "O",
+    BOX19: "P",
+    BOX20: "Q",
+    BOX21: "R",
+    BOX22: "S",
+    BOX23: "U",
+    BOX24: "V",
+    BOX25: "W",
+    BOX26: "Y",
+    BOX27: "Z",
+    BOX28: "AA",
+    BOX29: "AB",
+    BOX30: "AC",
+    BOX31: "AD",
+    BOX32: "AE",
+    BOX33: "AG",
+    BOX34: "AH",
+    BOX35: "AI",
+    BOX36: "AK",
+    BOX37: "AL",
+    BOX38: "AM",
+    BOX39: "AN",
+    BOX40: "AO",
+    BOX41: "AP",
+    BOX42: "AQ",
+    BOX43: "AS",
+    BOX44: "AT",
+    BOX45: "AU",
+    BOX46: "AW",
+    BOX47: "AX",
+    BOX48: "AY",
+    BOX49: "AZ",
+    BOX50: "BA",
+    BOX51: "BB",
+    BOX52: "BC",
+    BOX53: "BE",
+    BOX54: "BF",
+    BOX55: "BG",
+    BOX56: "BI",
+    BOX57: "BJ",
+    BOX58: "BK",
+    BOX59: "BL",
+    BOX60: "BM",
+    BOX61: "BN",
+    BOX62: "BO",
+    BOX63: "BQ",
+    BOX64: "BR",
+    BOX65: "BS",
+    BOX66: "BU",
+    BOX67: "BV",
+    BOX68: "BW",
+    BOX69: "BX",
+    BOX70: "BY",
+    BOX71: "BZ",
+    BOX72: "CA",
+    BOX73: "CC",
+    BOX74: "CD",
+    BOX75: "CE",
+    BOX76: "CG",
+    BOX77: "CH",
+    BOX78: "CI",
+    BOX79: "CJ",
+    BOX80: "CK",
+    BOX81: "CL",
+    BOX82: "CM",
+    BOX83: "CO",
+    BOX84: "CP",
+    BOX85: "CQ",
+    BOX86: "CS",
+    BOX87: "CT",
+    BOX88: "CU",
+    BOX89: "CV",
+    BOX90: "CW",
+    BOX91: "CX",
+    BOX92: "CY",
+    BOX93: "DA",
+    BOX94: "DB",
+    BOX95: "DC",
+    BOX96: "DE",
+    BOX97: "DF",
+    BOX98: "DG",
+    BOX99: "DH",
+    BOX100: "DI",
+    BOX101: "DJ",
+    BOX102: "DK",
+    BOX103: "DM",
+    BOX104: "DN",
+    BOX105: "DO",
+    BOX106: "DQ"
+    };
+
+    Object.entries(BOX_COLUMN_MAP).forEach(([box, column]) => {
+        CHART_SERIES_CONFIG[box] = Array.from(
+            { length: 60 },
+            (_, i) => `${column}${i + 11}`
+        );
+    });
+    
+    const featuredGrid = document.getElementById("featuredGrid");
+    const grid = document.getElementById("dashboardGrid");
+    const valueElements = [];
+
+    let latestCellMap = {};
+    let activePopupBoxIndex = null;
+
+    function formatCellValue(cellValue) {
+      if (cellValue === null || cellValue === undefined) return "—";
+      const text = String(cellValue).trim();
+      return text === "" ? "—" : text;
+    }
+
+    function getOtherRowColorClass(colInRow) {
+      if (colInRow >= 4 && colInRow <= 6) return " col-group-456";
+      if (colInRow >= 7 && colInRow <= 9) return " col-group-789";
+      if (colInRow === 10) return " col-group-10";
+      return "";
+    }
+
+    function createMeterLabelTile(meterNumber) {
+      const tile = document.createElement("article");
+      tile.className = "tile meter-label";
+
+      const label = document.createElement("div");
+      label.className = "meter-label-text";
+      label.textContent = `Power Meter ${meterNumber}`;
+
+      tile.append(label);
+      return tile;
+    }
+
+    function createDataTile(boxIndex) {
+      const [boxKey, cfg] = boxEntries[boxIndex];
+      const labelA = cfg[0] ?? "";
+      const labelB = cfg[1] ?? "";
+
+      const isFeatured = boxIndex < FIRST_ROW_COUNT;
+      const rowIndex = Math.floor((boxIndex - FIRST_ROW_COUNT) / OTHER_COLUMNS); // 0..9 -> Power Meter 1..10
+      const colInRow = ((boxIndex - FIRST_ROW_COUNT) % OTHER_COLUMNS) + 1;
+      const extraClass = isFeatured
+        ? " featured"
+        : getOtherRowColorClass(colInRow);
+
+      const tile = document.createElement("article");
+      tile.className = "tile data-tile" + extraClass;
+      tile.setAttribute("role", "button");
+      tile.setAttribute("tabindex", "0");
+      tile.dataset.boxIndex = String(boxIndex);
+      tile.title = `คลิกเพื่อดูกราฟ ${labelA || boxKey}`;
+
+      const meta = document.createElement("div");
+      meta.className = "tile-meta";
+
+      const a = document.createElement("span");
+      a.className = "a-label";
+
+      const center = document.createElement("span");
+      center.className = "center-label";
+
+      const b = document.createElement("span");
+      b.className = "b-label";
+      b.textContent = labelB;
+
+      // แถวที่ 2-11 (Power Meter 1 - 10): ชื่อแถวอยู่แทนตำแหน่งเดิม (ซ้าย) และ labelA อยู่ตรงกลาง
+      if (!isFeatured && rowIndex >= 0 && rowIndex < OTHER_ROWS) {
+        a.textContent = `Power Meter ${rowIndex + 1}`;
+        center.textContent = labelA;
+      } else {
+        a.textContent = labelA;
+        center.textContent = "";
+      }
+
+      const value = document.createElement("div");
+      value.className = "tile-value";
+      value.textContent = "—";
+
+      meta.append(a, center, b);
+      tile.append(meta, value);
+      valueElements[boxIndex] = value;
+
+      tile.addEventListener("click", () => openChartPopup(boxIndex));
+      tile.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openChartPopup(boxIndex);
+        }
+      });
+
+      return tile;
+    }
+
+    function cellRefToCoords(ref) {
+      const match = String(ref || "").trim().toUpperCase().match(/^([A-Z]+)(\d+)$/);
+      if (!match) return null;
+      const letters = match[1];
+      const row = parseInt(match[2], 10);
+      let col = 0;
+      for (let i = 0; i < letters.length; i++) {
+        col = col * 26 + (letters.charCodeAt(i) - 64);
+      }
+      return { row, col };
+    }
+
+    function coordsToCellRef(row, col) {
+      let c = col;
+      let letters = "";
+      while (c > 0) {
+        const rem = (c - 1) % 26;
+        letters = String.fromCharCode(65 + rem) + letters;
+        c = Math.floor((c - 1) / 26);
+      }
+      return `${letters}${row}`;
+    }
+
+    function getBoundingRange(extraRefs = []) {
+      let minRow = Infinity, maxRow = -Infinity, minCol = Infinity, maxCol = -Infinity;
+      const allRefs = [
+        ...boxEntries.map(([, cfg]) => cfg[2]),
+        ...extraRefs
+      ];
+      for (const ref of allRefs) {
+        const coords = cellRefToCoords(ref);
+        if (!coords) continue;
+        if (coords.row < minRow) minRow = coords.row;
+        if (coords.row > maxRow) maxRow = coords.row;
+        if (coords.col < minCol) minCol = coords.col;
+        if (coords.col > maxCol) maxCol = coords.col;
+      }
+      if (!isFinite(minRow)) return { range: "B7:EC7", minRow: 7, minCol: 2, cols: 106 };
+      return {
+        range: `${coordsToCellRef(minRow, minCol)}:${coordsToCellRef(maxRow, maxCol)}`,
+        minRow,
+        minCol,
+        cols: maxCol - minCol + 1
+      };
+    }
+
+    function initTiles() {
+      featuredGrid.innerHTML = "";
+      grid.innerHTML = "";
+      valueElements.length = 0;
+
+      for (let i = 0; i < Math.min(FIRST_ROW_COUNT, TOTAL_TILES); i++) {
+        featuredGrid.appendChild(createDataTile(i));
+      }
+
+      let dataIdx = FIRST_ROW_COUNT;
+      for (let r = 0; r < OTHER_ROWS; r++) {
+        grid.appendChild(createMeterLabelTile(r + 1));
+
+        for (let c = 0; c < OTHER_COLUMNS; c++) {
+          if (dataIdx < TOTAL_TILES) {
+            grid.appendChild(createDataTile(dataIdx));
+            dataIdx++;
+          }
+        }
+      }
+    }
+
+    function applyValuesByCellMap(cellMap) {
+      latestCellMap = { ...latestCellMap, ...cellMap };
+      for (let i = 0; i < TOTAL_TILES; i++) {
+        const [, cfg] = boxEntries[i];
+        const cellKey = String(cfg[2] || "").trim().toUpperCase();
+        const rawVal = cellKey ? cellMap[cellKey] : "";
+        const nextText = formatCellValue(rawVal);
+        if (valueElements[i] && valueElements[i].textContent !== nextText) {
+          valueElements[i].textContent = nextText;
+        }
+      }
+      if (activePopupBoxIndex !== null) {
+        renderLineChart(activePopupBoxIndex);
+      }
+    }
+
+    function fetchViaJsonp(baseUrl, bounds) {
+      return new Promise((resolve, reject) => {
+        const cbName = "__hao2cSheetCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        const script = document.createElement("script");
+        const separator = baseUrl.includes("?") ? "&" : "?";
+        const timeout = setTimeout(() => {
+          cleanup();
+          reject(new Error("Apps Script JSONP timeout"));
+        }, 12000);
+
+        function cleanup() {
+          clearTimeout(timeout);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = (data) => {
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = () => {
+          cleanup();
+          reject(new Error("Apps Script load error"));
+        };
+
+        const params = new URLSearchParams({
+          sheet: SHEET_NAME,
+          range: bounds.range,
+          callback: cbName,
+          _t: String(Date.now())
+        });
+        script.src = `${baseUrl}${separator}${params.toString()}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function fetchRangeToCellMap(extraRefs = []) {
+      const bounds = getBoundingRange(extraRefs);
+      const cellMap = {};
+
+      const cleanWebApp = (WEB_APP_URL || "").trim();
+      if (cleanWebApp && !cleanWebApp.includes("ใส่_")) {
+        const data = await fetchViaJsonp(cleanWebApp, bounds);
+        if (!data || !data.ok) throw new Error("Invalid Apps Script response");
+
+        if (data.cells && typeof data.cells === "object") {
+          for (const [k, v] of Object.entries(data.cells)) {
+            cellMap[String(k).trim().toUpperCase()] = v;
+          }
+        } else if (Array.isArray(data.values)) {
+          const rows = Array.isArray(data.values[0]) ? data.values : [data.values];
+          rows.forEach((r, rIdx) => {
+            r.forEach((val, cIdx) => {
+              const ref = coordsToCellRef(bounds.minRow + rIdx, bounds.minCol + cIdx);
+              cellMap[ref] = val;
+            });
+          });
+        }
+        return cellMap;
+      }
+
+      const cleanSheetId = (SPREADSHEET_ID || "").trim();
+      if (!cleanSheetId || cleanSheetId.includes("ใส่_SPREADSHEET_ID_ที่นี่")) {
+        return cellMap;
+      }
+
+      const encodedRange = encodeURIComponent(`${SHEET_NAME}!${bounds.range}`);
+      const url = `https://docs.google.com/spreadsheets/d/${cleanSheetId}/gviz/tq?range=${encodedRange}&tqx=out:json&_t=${Date.now()}`;
+      const response = await fetch(url, { cache: "no-store" });
+      if (!response.ok) throw new Error("Google Sheets response error");
+
+      const raw = await response.text();
+      const start = raw.indexOf("{");
+      const end = raw.lastIndexOf("}");
+      if (start === -1 || end === -1) throw new Error("Invalid gviz JSON");
+
+      const result = JSON.parse(raw.substring(start, end + 1));
+      const tableRows = (result.table && result.table.rows) || [];
+      tableRows.forEach((rowObj, rIdx) => {
+        const cells = (rowObj && rowObj.c) || [];
+        cells.forEach((cell, cIdx) => {
+          const ref = coordsToCellRef(bounds.minRow + rIdx, bounds.minCol + cIdx);
+          cellMap[ref] = (cell && cell.v !== null && cell.v !== undefined) ? (cell.f ?? cell.v) : "";
+        });
+      });
+
+      return cellMap;
+    }
+
+    async function loadSheetData() {
+      try {
+        const cellMap = await fetchRangeToCellMap();
+        applyValuesByCellMap(cellMap);
+      } catch (error) {
+        console.error("โหลดข้อมูล Google Sheets ไม่สำเร็จ:", error);
+      }
+    }
+
+    async function loadChartSeriesForBox(boxIndex) {
+      const [boxKey] = boxEntries[boxIndex];
+      const seriesCells = CHART_SERIES_CONFIG[boxKey] || [];
+      if (!seriesCells.length) return;
+
+      try {
+        const cellMap = await fetchRangeToCellMap(seriesCells);
+        latestCellMap = { ...latestCellMap, ...cellMap };
+        if (activePopupBoxIndex === boxIndex) {
+          renderLineChart(boxIndex);
+        }
+      } catch (error) {
+        console.error("โหลดข้อมูลกราฟจาก Google Sheets ไม่สำเร็จ:", error);
+      }
+    }
+
+    // ===================== POPUP และกราฟเส้น (แกน X = เวลา นาที 1-60, แกน Y = ค่า) =====================
+    const chartModal = document.getElementById("chartModal");
+    const chartModalTitle = document.getElementById("chartModalTitle");
+    const closeChartModalBtn = document.getElementById("closeChartModal");
+    const lineChartCanvas = document.getElementById("lineChartCanvas");
+
+    function getSeriesForBox(boxIndex) {
+      const [boxKey] = boxEntries[boxIndex];
+      const cells = CHART_SERIES_CONFIG[boxKey] || [];
+      const points = [];
+
+      for (let min = 1; min <= 60; min++) {
+        const cellRef = String(cells[min - 1] || "").trim().toUpperCase();
+        const raw = cellRef ? latestCellMap[cellRef] : undefined;
+        const num = (raw === null || raw === undefined || String(raw).trim() === "")
+          ? NaN
+          : parseFloat(String(raw).replace(/,/g, ""));
+        points.push(Number.isNaN(num) ? null : num);
+      }
+      return points;
+    }
+
+    function renderLineChart(boxIndex) {
+      const canvas = lineChartCanvas;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+
+      const ctx = canvas.getContext("2d");
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const width = rect.width;
+      const height = rect.height;
+
+      const padLeft = 72;
+      const padRight = 32;
+      const padTop = 28;
+      const padBottom = 42;
+
+      const plotLeft = padLeft;
+      const plotRight = width - padRight;
+      const plotTop = padTop;
+      const plotBottom = height - padBottom;
+      const plotWidth = Math.max(10, plotRight - plotLeft);
+      const plotHeight = Math.max(10, plotBottom - plotTop);
+
+      ctx.clearRect(0, 0, width, height);
+
+      const points = getSeriesForBox(boxIndex);
+      const validNums = points.filter(v => typeof v === "number" && !Number.isNaN(v));
+
+      let minVal = validNums.length ? Math.min(...validNums) : 0;
+      let maxVal = validNums.length ? Math.max(...validNums) : 100;
+      if (minVal === maxVal) {
+        minVal = minVal - 10;
+        maxVal = maxVal + 10;
+      }
+
+      // แกน X: เวลา (นาทีที่ 1 ถึง 60) จากซ้ายไปขวา
+      ctx.font = "600 12px Inter, 'Noto Sans Thai', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+
+      for (let minute = 1; minute <= 60; minute++) {
+        const xRatio = (minute - 1) / 59;
+        const x = plotLeft + xRatio * plotWidth;
+        const isMajor = minute === 1 || minute % 5 === 0 || minute === 60;
+
+        ctx.strokeStyle = isMajor
+          ? "rgba(148, 171, 202, 0.22)"
+          : "rgba(148, 171, 202, 0.06)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, plotTop);
+        ctx.lineTo(x, plotBottom);
+        ctx.stroke();
+
+        if (isMajor) {
+          ctx.fillStyle = "#cbd5e1";
+          ctx.fillText(`${minute}`, x, plotBottom + 10);
+        }
+      }
+
+      // แกน Y: ค่า (จากล่างขึ้นบน)
+      const yTicks = 8;
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      for (let t = 0; t <= yTicks; t++) {
+        const ratio = t / yTicks;
+        const y = plotBottom - ratio * plotHeight;
+        const tickVal = minVal + ratio * (maxVal - minVal);
+
+        ctx.strokeStyle = "rgba(148, 171, 202, 0.14)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(plotLeft, y);
+        ctx.lineTo(plotRight, y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#91a4bd";
+        const labelText = Number.isInteger(tickVal) ? String(tickVal) : tickVal.toFixed(1);
+        ctx.fillText(labelText, plotLeft - 12, y);
+      }
+
+      // เส้นแกนหลัก X และ Y
+      ctx.strokeStyle = "rgba(226, 232, 240, 0.45)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(plotLeft, plotTop);
+      ctx.lineTo(plotLeft, plotBottom);
+      ctx.lineTo(plotRight, plotBottom);
+      ctx.stroke();
+
+      // วาดกราฟเส้น (แกน X = เวลา นาทีที่ 1-60, แกน Y = ค่า)
+      const coords = [];
+      for (let i = 0; i < points.length; i++) {
+        const val = points[i];
+        if (typeof val !== "number" || Number.isNaN(val)) continue;
+        const minute = i + 1;
+        const xRatio = (minute - 1) / 59;
+        const yRatio = (val - minVal) / (maxVal - minVal);
+        const x = plotLeft + xRatio * plotWidth;
+        const y = plotBottom - Math.min(1, Math.max(0, yRatio)) * plotHeight;
+        coords.push({ x, y, val, minute });
+      }
+
+      if (coords.length > 0) {
+        ctx.strokeStyle = "#39b7ff";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        coords.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.stroke();
+
+        ctx.fillStyle = "#fbbf24";
+        for (const pt of coords) {
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function openChartPopup(boxIndex) {
+      const [boxKey, cfg] = boxEntries[boxIndex];
+      const nameA = cfg[0] || boxKey;
+      const unitB = cfg[1] ? ` (${cfg[1]})` : "";
+
+      activePopupBoxIndex = boxIndex;
+      chartModalTitle.textContent = `${nameA}${unitB}`;
+      chartModal.hidden = false;
+
+      requestAnimationFrame(() => renderLineChart(boxIndex));
+      loadChartSeriesForBox(boxIndex);
+    }
+
+    function closeChartPopup() {
+      activePopupBoxIndex = null;
+      chartModal.hidden = true;
+    }
+
+    closeChartModalBtn.addEventListener("click", closeChartPopup);
+    chartModal.addEventListener("click", (e) => {
+      if (e.target === chartModal) closeChartPopup();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !chartModal.hidden) {
+        closeChartPopup();
+      }
+    });
+    window.addEventListener("resize", () => {
+      if (!chartModal.hidden && activePopupBoxIndex !== null) {
+        renderLineChart(activePopupBoxIndex);
+      }
+    });
+
+    document.querySelectorAll(".tab").forEach(button => {
+      button.addEventListener("click", () => {
+        const selectedPage = button.dataset.page;
+        document.querySelectorAll(".tab").forEach(tab =>
+          tab.classList.toggle("active", tab === button)
+        );
+        document.getElementById("page1").hidden = selectedPage !== "page1";
+        document.getElementById("page2").hidden = selectedPage !== "page2";
+      });
+    });
+
+    initTiles();
+    loadSheetData();
+    setInterval(loadSheetData, REFRESH_INTERVAL_MS);
+  </script>
+</body>
+</html>
