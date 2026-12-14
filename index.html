@@ -82,6 +82,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:11px 8px;
 "use strict";
 const SHEET_ID="1UY6Ja5L5JtK9C882S7YmcL2KpvUEIDYvaD_FrefLzRU";
 const GID="0";
+// วาง URL ของ Google Apps Script Web App ที่ได้หลัง Deploy ไว้ในบรรทัดนี้
+const APPS_SCRIPT_URL="https://script.google.com/macros/s/AKfycbwqiPAFnkzV_ITfOsysNkmBWIDJ0_ucFZXGhCNAVGCCn95-YMM0Dkyk878-u1gFO6kQ/exec";
 const SUBJECTS=["คณิตศาสตร์","วิทยาศาสตร์","ภาษาอังกฤษ","ภาษาไทย","สังคมศึกษา"];
 const LETTERS=["ก","ข","ค","ง"];
 const $=id=>document.getElementById(id);
@@ -91,37 +93,73 @@ function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.re
 function shuffle(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
 function norm(v){return String(v??"").trim().toLowerCase().replace(/[\s_\-()（）:：]/g,"")}
 function pick(row,aliases){for(const a of aliases){const k=Object.keys(row).find(x=>norm(x)===norm(a));if(k&&String(row[k]??"").trim()!=="")return String(row[k]).trim()}return ""}
-function subjectName(v){const s=String(v||"").trim();return SUBJECTS.find(x=>norm(x)===norm(s)||norm(s).includes(norm(x)))||s}
+function subjectName(v){
+ const s=String(v||"").trim(),n=norm(s);
+ if(n==="อังกฤษ"||n==="ภาษาอังกฤษ")return "ภาษาอังกฤษ";
+ if(n==="สังคม"||n==="สังคมศึกษา")return "สังคมศึกษา";
+ return SUBJECTS.find(x=>norm(x)===n||n.includes(norm(x)))||s;
+}
 function parseCSV(text){const rows=[];let row=[],cell="",q=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(q&&text[i+1]==='"'){cell+='"';i++}else q=!q}else if(c===","&&!q){row.push(cell);cell=""}else if((c==="\n"||c==="\r")&&!q){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cell);if(row.some(x=>x.trim()!==""))rows.push(row);row=[];cell=""}else cell+=c}row.push(cell);if(row.some(x=>x.trim()!==""))rows.push(row);return rows}
 function rowsToQuestions(rows){if(rows.length<2)return[];const headers=rows[0].map(x=>x.trim());return rows.slice(1).map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]??""]))).map((r,n)=>{
  const subject=subjectName(pick(r,["วิชา","กลุ่มสาระ","subject","หมวดวิชา"]));
  const question=pick(r,["คำถาม","โจทย์","โจทย์คำถาม","question"]);
  const options=LETTERS.map((l,i)=>pick(r,[l,"ตัวเลือก"+l,"ข้อ"+l,"option"+(i+1),"choice"+(i+1)]));
- const correct=pick(r,["คำตอบ","เฉลย","คำตอบที่ถูกต้อง","คำตอบถูก","correctanswer","answer"]).replace(/^(ข้อ|ตัวเลือก)\s*/,"").trim().toUpperCase();
+ const correct=pick(r,["คำตอบที่ถูก","คำตอบ","เฉลย","คำตอบที่ถูกต้อง","คำตอบถูก","correctanswer","answer"]).replace(/^(ข้อ|ตัวเลือก)\s*/,"").trim().toUpperCase();
  const explanation=pick(r,["คำอธิบาย","อธิบาย","เหตุผล","explanation"]);
  const reviewQ=pick(r,["คำถามทบทวน","คำถามจากคำอธิบาย","คำถามเพิ่มเติม","reviewquestion"]);
- const reviewOpts=LETTERS.map((l,i)=>pick(r,["ทบทวน"+l,"คำถาม"+l,"review"+l,"reviewoption"+(i+1)]));
- const reviewAns=pick(r,["เฉลยทบทวน","คำตอบทบทวน","reviewanswer"]);
+ const reviewOpts=[
+   pick(r,["ใช่","ทบทวนก","คำถามก","reviewก","reviewoption1"]),
+   pick(r,["ไม่ใช่","ทบทวนข","คำถามข","reviewข","reviewoption2"])
+ ];
+ const reviewAns=pick(r,["คำตอบที่ถูกจากคำอธิบาย","เฉลยทบทวน","คำตอบทบทวน","reviewanswer"]);
  return {id:n,subject,question,options,correct,explanation,reviewQ,reviewOpts,reviewAns,raw:r};
  }).filter(q=>SUBJECTS.includes(q.subject)&&q.question&&q.options.every(Boolean)&&q.correct);
 }
 function correctIndex(s){const t=String(s||"").trim().toUpperCase();const i=LETTERS.indexOf(t.replace(/^ข้อ/,""));if(i>=0)return i;const num=Number(t);return Number.isInteger(num)&&num>=1&&num<=4?num-1:-1}
-async function loadSheet(){
- try{
-  const url=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${GID}&_=${Date.now()}`;
-  const res=await fetch(url,{cache:"no-store"});if(!res.ok)throw new Error("HTTP "+res.status);
-  const csv=await res.text();const rows=parseCSV(csv);bank=rowsToQuestions(rows);
-  if(!bank.length)throw new Error("ไม่พบข้อมูลข้อสอบที่ตรงกับรูปแบบคอลัมน์");
-  $("connection").textContent=`โหลดข้อสอบแล้ว ${bank.length} ข้อ`;
-  $("loadNote").textContent=`เชื่อมต่อชุดข้อสอบสำเร็จ จำนวน ${bank.length} ข้อ จาก Google Sheets`;
-  $("enterBtn").disabled=false;
-  const counts=SUBJECTS.map(s=>`${s} ${bank.filter(q=>q.subject===s).length} ข้อ`);
-  $("countNote").textContent="จำนวนข้อสอบ: "+counts.join(" • ")+" | ระบบจะสุ่มข้อสอบให้แต่ละวิชาใกล้เคียงกัน และนำเศษไปเพิ่มในวิชาคณิตศาสตร์";
- }catch(e){
-  $("connection").textContent="ยังโหลดข้อสอบไม่ได้";
-  $("loadNote").textContent="ไม่สามารถอ่าน Google Sheets ได้: "+e.message+" กรุณาตั้งค่าแชร์เป็น “ทุกคนที่มีลิงก์สามารถดูได้” และตรวจสอบชื่อคอลัมน์ให้ตรงกับรูปแบบที่ระบบรองรับ";
-  $("countNote").textContent="ยังไม่พบข้อมูลข้อสอบ โปรดตรวจสอบสิทธิ์การเข้าถึงและหัวตารางในชีต";
- }
+function loadSheet(){
+ return new Promise((resolve)=>{
+  const callbackName="ridFinityGvizCallback";
+  const oldScript=document.getElementById("rid-finity-apps-script");if(oldScript)oldScript.remove();
+  let finished=false,timeout;
+  const finish=(error,data)=>{
+   if(finished)return;finished=true;clearTimeout(timeout);
+   const node=document.getElementById("rid-finity-apps-script");if(node)node.remove();
+   try{delete window[callbackName]}catch(_){window[callbackName]=undefined}
+   if(error){
+    $("connection").textContent="ยังโหลดข้อสอบไม่ได้";
+    $("loadNote").textContent="ไม่สามารถอ่าน Google Sheets ได้: "+error;
+    $("countNote").textContent="โปรดตรวจสอบ URL ของ Apps Script และสิทธิ์การ Deploy";resolve(false);return;
+   }
+   try{
+    const table=data&&data.table;
+    if(!table||!table.cols||!table.rows)throw new Error("ข้อมูลจาก Apps Script ไม่อยู่ในรูปแบบที่ระบบรองรับ");
+    const headers=table.cols.map((c,i)=>(c.label||c.id||("column"+(i+1))).trim());
+    const rows=[headers,...table.rows.map(r=>headers.map((_,i)=>{
+     const cell=(r.c||[])[i];return cell?(cell.v!==null&&cell.v!==undefined?String(cell.v):(cell.f||"")):"";
+    }))];
+    bank=rowsToQuestions(rows);
+    if(!bank.length)throw new Error("อ่านชีตได้ แต่ไม่พบแถวข้อสอบที่สมบูรณ์ กรุณาตรวจสอบข้อมูล A ถึง L และชื่อวิชา");
+    $("connection").textContent=`โหลดข้อสอบแล้ว ${bank.length} ข้อ`;
+    $("loadNote").textContent=`เชื่อมต่อ Google Sheets ผ่าน Apps Script สำเร็จ จำนวน ${bank.length} ข้อ`;
+    $("enterBtn").disabled=false;
+    const counts=SUBJECTS.map(subject=>`${subject} ${bank.filter(q=>q.subject===subject).length} ข้อ`);
+    $("countNote").textContent="จำนวนข้อสอบ: "+counts.join(" • ")+" | สุ่มข้อสอบแต่ละวิชาใกล้เคียงกัน และนำเศษไปเพิ่มในวิชาคณิตศาสตร์";
+    resolve(true);
+   }catch(e){
+    $("connection").textContent="อ่านข้อมูลไม่สำเร็จ";$("loadNote").textContent=e.message;
+    $("countNote").textContent="ตรวจสอบหัวคอลัมน์ A1 ถึง L1 และข้อมูลข้อสอบในแถวถัดไป";resolve(false);
+   }
+  };
+  if(!APPS_SCRIPT_URL.startsWith("https://script.google.com/macros/s/")||!APPS_SCRIPT_URL.endsWith("/exec")){
+   finish(new Error("ยังไม่ได้ใส่ URL ของ Apps Script Web App ในตัวแปร APPS_SCRIPT_URL"),null);return;
+  }
+  window[callbackName]=(response)=>{if(response&&response.error)finish(new Error(response.error),null);else finish(null,response)};
+  const script=document.createElement("script");script.id="rid-finity-apps-script";
+  script.onerror=()=>finish(new Error("เรียก Apps Script ไม่สำเร็จ กรุณาตรวจสอบ URL และ Deploy เป็น Anyone"),null);
+  script.src=APPS_SCRIPT_URL+(APPS_SCRIPT_URL.includes("?")?"&":"?")+"callback="+callbackName+"&gid="+encodeURIComponent(GID);
+  timeout=setTimeout(()=>finish(new Error("หมดเวลารอข้อมูลจาก Apps Script"),null),20000);
+  document.head.appendChild(script);
+ });
 }
 function buildExam(){
  const pools={};SUBJECTS.forEach(s=>pools[s]=shuffle(bank.filter(q=>q.subject===s)));
@@ -180,7 +218,9 @@ function openReview(){
  $("review").classList.add("show");
 }
 function revealReview(){
- const ans=correctIndex(currentQ.reviewAns);const ok=reviewSelected===ans;
+ let ans=correctIndex(currentQ.reviewAns);
+ if(ans<0){const a=norm(currentQ.reviewAns);ans=currentQ.reviewOpts.findIndex(x=>norm(x)===a);}
+ const ok=reviewSelected===ans;
  $("reviewAnswer").classList.remove("hidden");$("reviewAnswer").textContent=(ok?"ตอบคำถามทบทวนถูกต้อง":"คำตอบทบทวนที่ถูกต้องคือ "+LETTERS[ans])+(ans>=0?" — "+currentQ.reviewOpts[ans]:"")+"\n\n"+(currentQ.explanation||"");
  $("revealBtn").classList.add("hidden");$("reviewNext").classList.remove("hidden");
 }
