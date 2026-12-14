@@ -392,6 +392,10 @@ td{color:#dce7f5}
   </div>
   <p style="margin-top:4px">จำนวนข้อที่ทำถูกและผิดแยกตามรายวิชา</p>
   <div class="summary-popup-list" id="subjectSummaryPopupList"></div>
+  <div class="feedback-timing-note" id="subjectSummaryMeta"></div>
+  <div class="actions">
+   <button type="button" class="btn primary" id="saveSummaryPngBtn">บันทึกข้อมูล</button>
+  </div>
  </div>
 </div>
 
@@ -456,6 +460,42 @@ const $=id=>document.getElementById(id);
 let bank=[],exam=[],idx=0,selected=-1,reviewSelected=-1,reviewRevealed=false;
 let results=[],qStart=0,pausedAt=0,elapsedBeforePause=0;
 let tick=null,startedAt=0,order=[...SUBJECTS],currentQ=null,returnPopupId=null;
+let examActive=false,leaveCount=0,lastLeaveAt=0;
+
+function formatClockTime(ts){
+ if(!ts)return "-";
+ const d=new Date(ts);
+ return String(d.getHours()).padStart(2,"0")+":"+
+  String(d.getMinutes()).padStart(2,"0")+":"+
+  String(d.getSeconds()).padStart(2,"0");
+}
+
+function formatHoursMinutes(ms){
+ const totalMinutes=Math.max(0,Math.floor(Math.max(0,ms)/60000));
+ const hours=Math.floor(totalMinutes/60);
+ const minutes=totalMinutes%60;
+ return `${hours} ชม ${minutes} นาที`;
+}
+
+function recordInterruption(){
+ if(!examActive||!startedAt)return;
+ const now=Date.now();
+ if(now-lastLeaveAt<400)return;
+ lastLeaveAt=now;
+ leaveCount++;
+}
+
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden)recordInterruption();
+});
+
+window.addEventListener("blur",()=>{
+ recordInterruption();
+});
+
+document.addEventListener("keydown",(e)=>{
+ if(e.key==="PrintScreen")recordInterruption();
+});
 
 function setStatus(state,text){
  const el=$("connection");
@@ -719,11 +759,32 @@ function updateBrandSummary(){
  bindTopNavEvents();
 }
 
-function openSubjectSummaryPopup(){
+function getSummarySnapshot(){
+ const now=Date.now();
+ const hasStarted=Boolean(startedAt);
+ const startText=hasStarted?formatClockTime(startedAt):"-";
+ const summaryText=formatClockTime(now);
+ const totalElapsedText=hasStarted?formatHoursMinutes(now-startedAt):"0 ชม 0 นาที";
  const bySub=getSubjectCounts();
+ return {
+  startText,
+  summaryText,
+  totalElapsedText,
+  leaveCount,
+  bySub
+ };
+}
+
+function openSubjectSummaryPopup(){
+ const snap=getSummarySnapshot();
  $("subjectSummaryPopupList").innerHTML=SUBJECTS.map(s=>
-  `<div class="summary-popup-item"><span>${s}</span><span class="summary-popup-counts"><strong class="correct">ถูก ${bySub[s].ok}</strong><strong class="wrong">ผิด ${bySub[s].wrong}</strong></span></div>`
+  `<div class="summary-popup-item"><span>${s}</span><span class="summary-popup-counts"><strong class="correct">ถูก ${snap.bySub[s].ok}</strong><strong class="wrong">ผิด ${snap.bySub[s].wrong}</strong></span></div>`
  ).join("");
+ $("subjectSummaryMeta").textContent=
+  `เวลาที่เริ่ม: ${snap.startText}\n`+
+  `เวลาที่กดปุ่มสรุป: ${snap.summaryText}\n`+
+  `เวลาทำข้อสอบทั้งหมด: ${snap.totalElapsedText}\n`+
+  `จำนวนครั้งที่สลับแอป/หน้าต่างหรือแคปหน้าจอ: ${snap.leaveCount} ครั้ง`;
  $("subjectSummaryPopup").classList.add("show");
 }
 
@@ -731,8 +792,91 @@ function closeSubjectSummaryPopup(){
  $("subjectSummaryPopup").classList.remove("show");
 }
 
+function saveSummaryPopupAsPng(){
+ const snap=getSummarySnapshot();
+ const width=640;
+ const rowHeight=48;
+ const height=210+SUBJECTS.length*rowHeight+150;
+ const canvas=document.createElement("canvas");
+ canvas.width=width;
+ canvas.height=height;
+ const ctx=canvas.getContext("2d");
+
+ ctx.fillStyle="#142238";
+ ctx.fillRect(0,0,width,height);
+
+ ctx.strokeStyle="#3a506d";
+ ctx.lineWidth=3;
+ ctx.strokeRect(8,8,width-16,height-16);
+
+ ctx.fillStyle="#edf3fc";
+ ctx.font="bold 24px system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif";
+ ctx.fillText("สรุปผลรายวิชา",28,52);
+
+ ctx.fillStyle="#9aabc2";
+ ctx.font="15px system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif";
+ ctx.fillText("จำนวนข้อที่ทำถูกและผิดแยกตามรายวิชา",28,80);
+
+ let y=104;
+ SUBJECTS.forEach(s=>{
+  ctx.fillStyle="#192942";
+  ctx.fillRect(28,y,width-56,38);
+  ctx.strokeStyle="#2d4363";
+  ctx.lineWidth=1.5;
+  ctx.strokeRect(28,y,width-56,38);
+
+  ctx.fillStyle="#dceaff";
+  ctx.font="bold 16px system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif";
+  ctx.fillText(s,42,y+24);
+
+  ctx.fillStyle="#ff727e";
+  ctx.textAlign="right";
+  ctx.fillText(`ผิด ${snap.bySub[s].wrong}`,width-42,y+24);
+
+  ctx.fillStyle="#36c98f";
+  ctx.fillText(`ถูก ${snap.bySub[s].ok}`,width-115,y+24);
+  ctx.textAlign="left";
+
+  y+=rowHeight;
+ });
+
+ const boxY=y+8;
+ const boxH=118;
+ ctx.fillStyle="#192942";
+ ctx.fillRect(28,boxY,width-56,boxH);
+ ctx.strokeStyle="#2d4363";
+ ctx.lineWidth=1.5;
+ ctx.strokeRect(28,boxY,width-56,boxH);
+
+ const lines=[
+  `เวลาที่เริ่ม: ${snap.startText}`,
+  `เวลาที่กดปุ่มสรุป: ${snap.summaryText}`,
+  `เวลาทำข้อสอบทั้งหมด: ${snap.totalElapsedText}`,
+  `จำนวนครั้งที่สลับแอป/หน้าต่างหรือแคปหน้าจอ: ${snap.leaveCount} ครั้ง`
+ ];
+
+ ctx.fillStyle="#dce7f5";
+ ctx.font="15px system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif";
+ lines.forEach((line,i)=>{
+  ctx.fillText(line,42,boxY+26+i*25);
+ });
+
+ canvas.toBlob(blob=>{
+  if(!blob)return;
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download=`สรุปผลรายวิชา-${Date.now()}.png`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+ },"image/png");
+}
+
 function goHome(){
  clearInterval(tick);
+ examActive=false;
  results=[];
  updateBrandSummary();
  $("feedback").classList.remove("show");
@@ -751,6 +895,9 @@ function startExam(){
  }
  idx=0;
  results=[];
+ leaveCount=0;
+ lastLeaveAt=0;
+ examActive=true;
  updateBrandSummary();
  startedAt=Date.now();
  show("exam","forward");
@@ -983,6 +1130,7 @@ function nextQuestion(){
 
 function finish(){
  clearInterval(tick);
+ examActive=false;
  $("progressBar").style.width="100%";
  show("finish","forward");
 
@@ -1020,6 +1168,7 @@ function finish(){
 
 bindTopNavEvents();
 $("closeSubjectSummaryBtn").onclick=closeSubjectSummaryPopup;
+$("saveSummaryPngBtn").onclick=saveSummaryPopupAsPng;
 
 $("enterBtn").onclick=()=>{
  show("setup","forward");
