@@ -24,9 +24,9 @@ body{
   overflow-x:hidden;
 }
 .wrap{width:min(920px,100%);margin:auto}
-.watermark{position:fixed;right:18px;bottom:12px;color:#8994a5;opacity:.42;font-size:11px;letter-spacing:1.2px;pointer-events:none;z-index:20}
-.exam-watermark{margin-top:16px;text-align:center;color:#8994a5;opacity:.42;font-size:12px;letter-spacing:1.4px;pointer-events:none;user-select:none}
-.setup-watermark-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:16px}
+.watermark{position:fixed;right:20px;bottom:14px;color:#9eb0c9;opacity:.62;font-size:15px;font-weight:700;letter-spacing:1.6px;pointer-events:none;z-index:20}
+.exam-watermark{margin-top:18px;text-align:center;color:#9eb0c9;opacity:.62;font-size:16px;font-weight:700;letter-spacing:1.8px;pointer-events:none;user-select:none}
+.setup-watermark-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:18px}
 .setup-watermark{margin-top:0;grid-column:2;justify-self:center}
 
 /* Top bar & Spinner */
@@ -289,6 +289,8 @@ td{color:#dce7f5}
   .panel{border-radius:18px}
   .option{font-size:15px}
   .top{margin-bottom:14px}
+  .watermark{font-size:13.5px}
+  .exam-watermark{font-size:14.5px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
@@ -575,7 +577,8 @@ function rowsToQuestions(rows){
    pick(r,["ไม่ใช่","ทบทวนข","คำถามข","reviewข","reviewoption2"])
   ].filter(Boolean);
 
-  const reviewAns=pick(r,["คำตอบที่ถูกจากคำอธิบาย","เฉลยทบทวน","คำตอบทบทวน","reviewanswer"]);
+  const colLVal=headers[11]!==undefined?String(r[headers[11]]??"").trim():"";
+  const reviewAns=pick(r,["คำตอบที่ถูกจากคำอธิบาย","เฉลยทบทวน","คำตอบทบทวน","reviewanswer"])||colLVal;
 
   return {id:n,subject,question,options,correct,explanation,reviewQ,reviewOpts,reviewAns,raw:r};
  })
@@ -875,10 +878,10 @@ function saveSummaryPopupAsPng(){
  });
 
  ctx.save();
- ctx.fillStyle="rgba(137,148,165,0.42)";
- ctx.font="600 12px system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif";
+ ctx.fillStyle="rgba(158,176,201,0.65)";
+ ctx.font="700 17px system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif";
  ctx.textAlign="right";
- ctx.fillText("RiD Finity",width-24,height-20);
+ ctx.fillText("RiD Finity",width-24,height-18);
  ctx.restore();
 
  canvas.toBlob(blob=>{
@@ -1103,11 +1106,11 @@ function revealReview(){
   }
  });
 
- const chosenText=currentQ.reviewOpts[reviewSelected]||"";
+ const correctReviewText=(currentQ.reviewAns||"").trim()||"-";
 
  $("reviewAnswer").classList.remove("hidden");
  $("reviewAnswer").textContent=
-  "คำตอบที่เลือก: "+chosenText+
+  "คำตอบที่ถูกคือ: "+correctReviewText+
   (currentQ.explanation?"\nเพราะ\n"+currentQ.explanation:"");
 
  $("revealBtn").classList.add("hidden");
