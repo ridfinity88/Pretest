@@ -112,6 +112,17 @@ h2{margin:0 0 8px;font-size:clamp(22px,4vw,30px)}
 
 .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
 .sub-actions{display:flex;justify-content:center;margin-top:12px}
+.review-timing-note{
+  margin-top:14px;
+  color:#c0cee0;
+  font-size:13.5px;
+  line-height:1.75;
+  white-space:pre-wrap;
+  background:#192942;
+  border:1px solid #2d4363;
+  border-radius:12px;
+  padding:12px 14px;
+}
 
 /* Subjects grid */
 .subjects{display:grid;grid-template-columns:repeat(5,1fr);gap:11px;margin:22px 0}
@@ -353,6 +364,7 @@ td{color:#dce7f5}
    <button class="btn primary" id="revealBtn" disabled>เฉลย</button>
    <button class="btn primary hidden" id="reviewNext">ไปข้อถัดไป</button>
   </div>
+  <div class="review-timing-note hidden" id="reviewTimingNote"></div>
  </div>
 </div>
 
@@ -382,7 +394,7 @@ const $=id=>document.getElementById(id);
 
 let bank=[],exam=[],idx=0,selected=-1,reviewSelected=-1,reviewRevealed=false;
 let results=[],qStart=0,pausedAt=0,elapsedBeforePause=0;
-let tick=null,startedAt=0,order=[...SUBJECTS],currentQ=null,returnPopupId=null;
+let tick=null,startedAt=0,order=[...SUBJECTS],currentQ=null,returnPopupId=null,lastWrongTimingText="";
 
 function setStatus(state,text){
  const el=$("connection");
@@ -668,6 +680,7 @@ function renderQuestion(){
 
  currentQ=exam[idx];
  selected=-1;
+ lastWrongTimingText="";
 
  const stage=$("questionStage");
  stage.classList.remove("qstage");
@@ -728,10 +741,9 @@ function submitAnswer(){
    ?"ใช้เวลามากกว่าเกณฑ์ ควรฝึกบริหารเวลา"
    :"ใช้เวลาตามเกณฑ์ 1.5 นาที";
 
- $("feedbackText").textContent=
-  (ok
-   ?"ยอดเยี่ยม คุณได้รับคะแนนในข้อนี้"
-   :"คำตอบที่ถูกต้องคือ "+LETTERS[answer]+" — "+currentQ.options[answer]);
+ $("feedbackText").textContent=ok
+  ?"ยอดเยี่ยม คุณได้รับคะแนนในข้อนี้"
+  :"คำตอบที่ถูกต้องคือ "+LETTERS[answer]+" — "+currentQ.options[answer];
 
  $("explanation").classList.toggle("hidden",!currentQ.explanation);
  $("explanation").textContent=
@@ -739,18 +751,16 @@ function submitAnswer(){
 
  const hasReview=!ok&&currentQ.reviewQ&&currentQ.reviewOpts.length>=2;
  $("feedbackNext").textContent="ข้อต่อไป";
-
- const extraText=
-  "เวลาที่ใช้: "+timeLabel+"\n"+paceLabel+
-  (!ok&&time<90000
-   ?"\n\nข้อควรระวัง: ใช้เวลาค่อนข้างเร็วแต่ยังตอบผิด ควรอ่านโจทย์และตรวจทานคำตอบให้รอบคอบก่อนยืนยัน เพราะการทำเร็วแต่ตอบผิดจะไม่ได้คะแนน"
-   :"");
-
  $("feedbackExtraWrap").classList.toggle("hidden",!hasReview);
- if(hasReview){
-  $("feedbackText").textContent+="\n\n"+extraText;
+
+ if(!ok){
+  lastWrongTimingText=
+   "เวลาที่ใช้: "+timeLabel+"\n"+paceLabel+
+   (time<90000
+    ?"\n\nข้อควรระวัง: ใช้เวลาค่อนข้างเร็วแต่ยังตอบผิด ควรอ่านโจทย์และตรวจทานคำตอบให้รอบคอบก่อนยืนยัน เพราะการทำเร็วแต่ตอบผิดจะไม่ได้คะแนน"
+    :"");
  }else{
-  $("feedbackText").textContent+="\n\n"+extraText;
+  lastWrongTimingText="";
  }
 }
 
@@ -768,6 +778,9 @@ function openReview(){
  $("reviewNext").classList.add("hidden");
  $("revealBtn").disabled=true;
  $("reviewOptions").innerHTML="";
+
+ $("reviewTimingNote").classList.toggle("hidden",!lastWrongTimingText);
+ $("reviewTimingNote").textContent=lastWrongTimingText;
 
  currentQ.reviewOpts.forEach((o,i)=>{
   const b=document.createElement("button");
