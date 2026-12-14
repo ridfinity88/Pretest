@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Random วิชา & จับเวลาฝึกทำโจทย์ ป.6</title>
+  <title>Random วิชา & ระบบฝึกทำข้อสอบ ป.6</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -34,7 +34,7 @@
     }
 
     .container {
-      max-width: 880px;
+      max-width: 980px;
       margin: 0 auto;
       display: grid;
       gap: 18px;
@@ -50,11 +50,10 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 18px 22px;
-      backdrop-filter: blur(8px);
     }
 
     .header h1 {
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 700;
     }
 
@@ -75,18 +74,18 @@
 
     .grid {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: 1.25fr 0.75fr;
       gap: 18px;
     }
 
-    @media (max-width: 760px) {
+    @media (max-width: 820px) {
       .grid {
         grid-template-columns: 1fr;
       }
     }
 
     .card {
-      background: rgba(30, 41, 59, 0.9);
+      background: rgba(30, 41, 59, 0.92);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 20px;
@@ -95,41 +94,41 @@
     .card-title {
       font-size: 1rem;
       font-weight: 700;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
 
-    .active-box {
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
       background: var(--card-2);
       border: 1px solid rgba(56, 189, 248, 0.3);
       border-radius: 14px;
-      padding: 18px;
-      text-align: center;
+      padding: 14px 18px;
       margin-bottom: 16px;
     }
 
-    .active-label {
-      font-size: 0.85rem;
+    .subject-info .label {
+      font-size: 0.82rem;
       color: var(--muted);
-      margin-bottom: 4px;
     }
 
-    .active-subject {
-      font-size: 1.8rem;
+    .subject-info .name {
+      font-size: 1.45rem;
       font-weight: 800;
       color: var(--accent);
-      margin-bottom: 8px;
-      min-height: 2.7rem;
     }
 
     .timer-display {
-      font-size: 2.6rem;
+      font-size: 2rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      letter-spacing: 1px;
-      margin-bottom: 12px;
     }
 
     .timer-display.warning {
@@ -143,15 +142,15 @@
     .controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
     }
 
     button {
       border: none;
       border-radius: 10px;
-      padding: 10px 16px;
-      font-size: 0.92rem;
+      padding: 9px 14px;
+      font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
       transition: transform 0.08s ease, opacity 0.15s ease;
@@ -181,10 +180,64 @@
       color: var(--text);
     }
 
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.18);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.35);
+    .quiz-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .question-text {
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .choices {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-weight: 500;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .choice-btn.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    .choice-btn.correct {
+      border-color: var(--accent-2);
+      background: rgba(34, 197, 94, 0.2);
+      color: #bbf7d0;
+    }
+
+    .choice-btn.wrong {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.2);
+      color: #fecaca;
+    }
+
+    .feedback {
+      font-size: 0.9rem;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--text);
+      margin-bottom: 12px;
     }
 
     .queue-list {
@@ -197,11 +250,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 14px;
+      padding: 9px 12px;
       border-radius: 10px;
       background: var(--card-2);
       border: 1px solid var(--border);
-      font-size: 0.95rem;
+      font-size: 0.9rem;
     }
 
     .queue-item.current {
@@ -211,8 +264,7 @@
     }
 
     .queue-item.done {
-      opacity: 0.55;
-      text-decoration: line-through;
+      opacity: 0.65;
     }
 
     .settings-row {
@@ -224,69 +276,30 @@
     }
 
     label {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--muted);
     }
 
-    input[type="number"],
-    input[type="text"] {
+    input[type="number"] {
+      width: 78px;
       background: var(--card-2);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 8px;
-      padding: 8px 10px;
+      padding: 7px 10px;
+    }
+
+    .score-summary {
       font-size: 0.92rem;
-    }
-
-    input[type="number"] {
-      width: 82px;
-    }
-
-    input[type="text"] {
-      flex: 1;
-      min-width: 150px;
-    }
-
-    .subject-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-    }
-
-    .tag button {
-      padding: 0 4px;
-      font-size: 0.85rem;
-      background: transparent;
-      color: #fca5a5;
-    }
-
-    .history-list {
-      list-style: none;
+      color: var(--muted);
       display: grid;
       gap: 6px;
-      font-size: 0.88rem;
-      color: var(--muted);
-      max-height: 180px;
-      overflow-y: auto;
     }
 
-    .status-note {
-      margin-top: 10px;
-      font-size: 0.85rem;
+    .empty-state {
       color: var(--muted);
       text-align: center;
+      padding: 20px 10px;
     }
   </style>
 </head>
@@ -294,90 +307,139 @@
   <div class="container">
     <div class="header">
       <div>
-        <h1>Random วิชา & จับเวลาต่อช่วง (ป.6)</h1>
-        <p>สุ่มลำดับวิชาแต่ละรอบไม่ซ้ำตายตัว พร้อมแบ่งเวลาชัดเจนไม่ให้วิชาท้ายๆ ตกหล่น</p>
+        <h1>Random วิชา & ระบบฝึกทำข้อสอบ ป.6</h1>
+        <p>สุ่มลำดับวิชาแต่ละรอบ + จับเวลาต่อช่วง + ทำข้อสอบและตรวจคำตอบในหน้าเดียว</p>
       </div>
       <div class="badge" id="roundBadge">รอบที่ 1</div>
     </div>
 
     <div class="grid">
-      <!-- ฝั่งซ้าย: หน้าจอสุ่มและจับเวลา -->
       <div class="card">
-        <div class="card-title">
-          <span>รอบการฝึกปัจจุบัน</span>
-          <span id="progressText" style="font-size: 0.85rem; color: var(--muted);">0 / 0 วิชา</span>
-        </div>
-
-        <div class="active-box">
-          <div class="active-label" id="stepLabel">กด "สุ่มลำดับวิชาใหม่" เพื่อเริ่มรอบ</div>
-          <div class="active-subject" id="currentSubject">พร้อมเริ่ม</div>
-          <div class="timer-display" id="timerDisplay">15:00</div>
-
-          <div class="controls">
-            <button class="btn-primary" id="shuffleBtn" onclick="startNewRound()">สุ่มลำดับวิชาใหม่</button>
-            <button class="btn-success" id="toggleTimerBtn" onclick="toggleTimer()" disabled>เริ่มจับเวลา</button>
-            <button class="btn-secondary" id="nextSubjectBtn" onclick="nextSubject(false)" disabled>ข้ามไปวิชาถัดไป</button>
-            <button class="btn-secondary" id="resetSubjectBtn" onclick="resetCurrentTimer()" disabled>รีเซ็ตเวลาวิชานี้</button>
+        <div class="top-bar">
+          <div class="subject-info">
+            <div class="label" id="stepLabel">กด "สุ่มลำดับวิชาใหม่" เพื่อเริ่มทำข้อสอบ</div>
+            <div class="name" id="currentSubject">พร้อมเริ่ม</div>
           </div>
-
-          <div class="status-note" id="statusNote">ครบเวลาแล้วจะมีเสียงแจ้งเตือนและเลื่อนไปวิชาถัดไปอัตโนมัติ</div>
+          <div style="text-align: right;">
+            <div class="label">เวลาที่เหลือ</div>
+            <div class="timer-display" id="timerDisplay">15:00</div>
+          </div>
         </div>
 
-        <div class="card-title" style="margin-top: 8px;">
-          <span>ลำดับวิชาที่สุ่มได้ในรอบนี้</span>
+        <div class="controls">
+          <button class="btn-primary" onclick="startNewRound()">สุ่มลำดับวิชาใหม่</button>
+          <button class="btn-success" id="toggleTimerBtn" onclick="toggleTimer()" disabled>เริ่มจับเวลา</button>
+          <button class="btn-secondary" id="nextSubjectBtn" onclick="nextSubject(false)" disabled>ข้ามไปวิชาถัดไป</button>
+          <button class="btn-secondary" id="resetTimerBtn" onclick="resetCurrentTimer()" disabled>รีเซ็ตเวลา</button>
         </div>
-        <ul class="queue-list" id="queueList"></ul>
+
+        <div class="quiz-box" id="quizBox">
+          <div class="empty-state">
+            กดปุ่ม <strong>"สุ่มลำดับวิชาใหม่"</strong> เพื่อสุ่มลำดับวิชาและเปิดชุดข้อสอบของวิชานั้นทันที
+          </div>
+        </div>
       </div>
 
-      <!-- ฝั่งขวา: ตั้งค่าและประวัติการสุ่ม -->
       <div style="display: grid; gap: 18px; align-content: start;">
         <div class="card">
-          <div class="card-title">ตั้งค่าเวลาและรายวิชา</div>
+          <div class="card-title">ลำดับวิชาในรอบนี้</div>
+          <ul class="queue-list" id="queueList">
+            <li class="queue-item" style="color: var(--muted);">ยังไม่ได้สุ่มลำดับวิชา</li>
+          </ul>
+        </div>
 
+        <div class="card">
+          <div class="card-title">ตั้งเวลา & สรุปคะแนน</div>
           <div class="settings-row">
             <label for="minutesInput">เวลาต่อวิชา (นาที):</label>
             <input type="number" id="minutesInput" min="1" max="180" value="15" onchange="applyMinutesChange()" />
-            <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
-              <input type="checkbox" id="autoAdvanceCheckbox" checked />
-              ครบเวลาแล้วเลื่อนอัตโนมัติ
-            </label>
           </div>
-
-          <div class="settings-row">
-            <input type="text" id="newSubjectInput" placeholder="เพิ่มชื่อวิชา เช่น คณิตศาสตร์..." onkeydown="if(event.key==='Enter') addSubject()" />
-            <button class="btn-secondary" onclick="addSubject()">+ เพิ่ม</button>
+          <div class="score-summary" id="scoreSummary">
+            <div>คะแนนรวม: 0 / 0 ข้อ</div>
           </div>
-
-          <div class="subject-tags" id="subjectTags"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">ประวัติลำดับที่สุ่มแต่ละรอบ</div>
-          <ul class="history-list" id="historyList">
-            <li>ยังไม่มีประวัติการสุ่ม</li>
-          </ul>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    const DEFAULT_SUBJECTS = [
-      "คณิตศาสตร์",
-      "วิทยาศาสตร์",
-      "ภาษาไทย",
-      "ภาษาอังกฤษ",
-      "สังคมศึกษา"
-    ];
+    const QUESTION_BANK = {
+      "คณิตศาสตร์": [
+        {
+          q: "3/4 + 1/2 มีค่าเท่ากับข้อใด",
+          choices: ["4/6", "1 1/4", "5/4", "1 1/2"],
+          answer: 1,
+          explain: "3/4 + 2/4 = 5/4 หรือ 1 1/4"
+        },
+        {
+          q: "รูปสี่เหลี่ยมจัตุรัสยาวด้านละ 12 เซนติเมตร มีพื้นที่เท่าใด",
+          choices: ["48 ตร.ซม.", "96 ตร.ซม.", "144 ตร.ซม.", "120 ตร.ซม."],
+          answer: 2,
+          explain: "พื้นที่สี่เหลี่ยมจัตุรัส = ด้าน × ด้าน = 12 × 12 = 144 ตารางเซนติเมตร"
+        }
+      ],
+      "วิทยาศาสตร์": [
+        {
+          q: "อวัยวะใดทำหน้าที่สูบฉีดเลือดไปเลี้ยงทั่วร่างกาย",
+          choices: ["ปอด", "หัวใจ", "ตับ", "ไต"],
+          answer: 1,
+          explain: "หัวใจทำหน้าที่สูบฉีดเลือดผ่านหลอดเลือดไปเลี้ยงส่วนต่างๆ ของร่างกาย"
+        },
+        {
+          q: "การเปลี่ยนสถานะจากของแข็งเป็นของเหลวเรียกว่าอะไร",
+          choices: ["การควบแน่น", "การระเหิด", "การหลอมเหลว", "การแข็งตัว"],
+          answer: 2,
+          explain: "เมื่อได้รับความร้อน ของแข็งจะเปลี่ยนเป็นของเหลว เรียกว่า การหลอมเหลว"
+        }
+      ],
+      "ภาษาไทย": [
+        {
+          q: "คำในข้อใดเป็นคำนาม",
+          choices: ["วิ่งเร็ว", "สวยงาม", "โรงเรียน", "กำลังกิน"],
+          answer: 2,
+          explain: "“โรงเรียน” เป็นคำนามใช้เรียกชื่อสถานที่"
+        },
+        {
+          q: "สำนวน “น้ำขึ้นให้รีบตัก” มีความหมายตรงกับข้อใด",
+          choices: ["ให้รีบทำงานเมื่อมีโอกาสเหมาะ", "ให้เก็บน้ำไว้ใช้หน้าแล้ง", "ให้ระวังน้ำท่วมฉับพลัน", "ให้ทำงานตามลำดับ"],
+          answer: 0,
+          explain: "หมายถึง เมื่อมีโอกาสหรือจังหวะดีเข้ามา ควรรีบฉวยไว้ให้เกิดประโยชน์"
+        }
+      ],
+      "ภาษาอังกฤษ": [
+        {
+          q: "Choose the correct word: 'She ____ to school every day.'",
+          choices: ["go", "goes", "going", "gone"],
+          answer: 1,
+          explain: "ประธานเอกพจน์บุรุษที่ 3 (She) ใน Present Simple ต้องเติม -es ที่คำกริยา (goes)"
+        },
+        {
+          q: "What is the opposite of 'hot'?",
+          choices: ["warm", "cold", "tall", "fast"],
+          answer: 1,
+          explain: "คำตรงข้ามกับ hot (ร้อน) คือ cold (เย็น)"
+        }
+      ],
+      "สังคมศึกษา": [
+        {
+          q: "วันสำคัญทางพระพุทธศาสนาใดที่ตรงกับวันเพ็ญขึ้น 15 ค่ำ เดือน 6",
+          choices: ["วันมาฆบูชา", "วันวิสาขบูชา", "วันอาสาฬหบูชา", "วันออกพรรษา"],
+          answer: 1,
+          explain: "วันวิสาขบูชาตรงกับวันเพ็ญขึ้น 15 ค่ำ เดือน 6"
+        }
+      ]
+    };
 
-    let subjects = [...DEFAULT_SUBJECTS];
+    const SUBJECTS = Object.keys(QUESTION_BANK);
+
     let roundQueue = [];
-    let currentIndex = -1;
+    let currentSubjectIdx = -1;
+    let currentQuestionIdx = 0;
     let roundNumber = 1;
     let remainingSeconds = 15 * 60;
     let timerInterval = null;
     let isRunning = false;
-    let historyLogs = [];
+    let userAnswers = {}; // key: `${subject}-${qIdx}` -> choiceIdx
 
     function getMinutesSetting() {
       const val = parseInt(document.getElementById("minutesInput").value, 10);
@@ -390,25 +452,6 @@
       return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
     }
 
-    function playBeep() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        gain.gain.setValueAtTime(0.15, ctx.currentTime);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.35);
-      } catch (e) {
-        // ข้ามหากเบราว์เซอร์บล็อกเสียง
-      }
-    }
-
-    // Fisher-Yates Shuffle สุ่มลำดับวิชาแต่ละรอบ
     function shuffleArray(arr) {
       const copy = [...arr];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -419,54 +462,37 @@
     }
 
     function startNewRound() {
-      if (subjects.length === 0) {
-        alert("กรุณาเพิ่มรายวิชาอย่างน้อย 1 วิชาก่อนครับ");
-        return;
-      }
-
       stopTimer();
-      roundQueue = shuffleArray(subjects);
-      currentIndex = 0;
+      roundQueue = shuffleArray(SUBJECTS);
+      currentSubjectIdx = 0;
+      currentQuestionIdx = 0;
       remainingSeconds = getMinutesSetting() * 60;
-
-      historyLogs.unshift(`รอบที่ ${roundNumber}: ${roundQueue.join(" → ")}`);
-      renderHistory();
 
       document.getElementById("roundBadge").textContent = `รอบที่ ${roundNumber}`;
       roundNumber += 1;
 
       document.getElementById("toggleTimerBtn").disabled = false;
       document.getElementById("nextSubjectBtn").disabled = false;
-      document.getElementById("resetSubjectBtn").disabled = false;
+      document.getElementById("resetTimerBtn").disabled = false;
 
-      updateActiveDisplay();
       renderQueue();
+      renderCurrentSubjectAndQuestion();
+      updateTimerUI();
+      updateScoreSummary();
     }
 
     function toggleTimer() {
-      if (currentIndex < 0) return;
+      if (currentSubjectIdx < 0 || currentSubjectIdx >= roundQueue.length) return;
       if (isRunning) {
         stopTimer();
-        document.getElementById("statusNote").textContent = "หยุดจับเวลาชั่วคราว";
       } else {
         isRunning = true;
         document.getElementById("toggleTimerBtn").textContent = "พักเวลา";
-        document.getElementById("statusNote").textContent = "กำลังจับเวลาทำโจทย์วิชานี้...";
         timerInterval = setInterval(() => {
           remainingSeconds -= 1;
           updateTimerUI();
-
           if (remainingSeconds <= 0) {
-            playBeep();
-            const autoAdvance = document.getElementById("autoAdvanceCheckbox").checked;
-            if (autoAdvance) {
-              nextSubject(true);
-            } else {
-              stopTimer();
-              remainingSeconds = 0;
-              updateTimerUI();
-              document.getElementById("statusNote").textContent = "ครบเวลาวิชานี้แล้ว! กด 'ข้ามไปวิชาถัดไป' เพื่อทำต่อ";
-            }
+            nextSubject(true);
           }
         }, 1000);
       }
@@ -482,53 +508,28 @@
     }
 
     function resetCurrentTimer() {
-      if (currentIndex < 0) return;
+      if (currentSubjectIdx < 0) return;
       stopTimer();
       remainingSeconds = getMinutesSetting() * 60;
       updateTimerUI();
-      document.getElementById("statusNote").textContent = "รีเซ็ตเวลาวิชานี้เรียบร้อย";
     }
 
     function applyMinutesChange() {
-      if (!isRunning && currentIndex >= 0) {
+      if (!isRunning && currentSubjectIdx >= 0) {
         remainingSeconds = getMinutesSetting() * 60;
         updateTimerUI();
       }
     }
 
-    function nextSubject(fromTimeout) {
-      if (currentIndex < 0) return;
+    function nextSubject() {
+      if (currentSubjectIdx < 0) return;
       stopTimer();
-
-      if (currentIndex + 1 < roundQueue.length) {
-        currentIndex += 1;
-        remainingSeconds = getMinutesSetting() * 60;
-        updateActiveDisplay();
-        renderQueue();
-        document.getElementById("statusNote").textContent = fromTimeout
-          ? "ครบเวลาแล้ว เลื่อนไปวิชาถัดไปอัตโนมัติ (กดเริ่มจับเวลาเพื่อเดินหน้าต่อ)"
-          : "เปลี่ยนเป็นวิชาถัดไปแล้ว";
-      } else {
-        currentIndex = roundQueue.length;
-        document.getElementById("stepLabel").textContent = "จบรอบนี้แล้ว!";
-        document.getElementById("currentSubject").textContent = "ครบทุกวิชาในรอบนี้";
-        remainingSeconds = 0;
-        updateTimerUI();
-        renderQueue();
-        document.getElementById("toggleTimerBtn").disabled = true;
-        document.getElementById("nextSubjectBtn").disabled = true;
-        document.getElementById("statusNote").textContent = "กด 'สุ่มลำดับวิชาใหม่' เพื่อเริ่มรอบถัดไป";
-      }
-    }
-
-    function updateActiveDisplay() {
-      const total = roundQueue.length;
-      if (currentIndex >= 0 && currentIndex < total) {
-        document.getElementById("stepLabel").textContent = `ลำดับที่ ${currentIndex + 1} จาก ${total}`;
-        document.getElementById("currentSubject").textContent = roundQueue[currentIndex];
-        document.getElementById("progressText").textContent = `${currentIndex + 1} / ${total} วิชา`;
-      }
+      currentSubjectIdx += 1;
+      currentQuestionIdx = 0;
+      remainingSeconds = getMinutesSetting() * 60;
       updateTimerUI();
+      renderQueue();
+      renderCurrentSubjectAndQuestion();
     }
 
     function updateTimerUI() {
@@ -548,53 +549,132 @@
       roundQueue.forEach((subj, idx) => {
         const li = document.createElement("li");
         li.className = "queue-item";
-        if (idx === currentIndex) li.classList.add("current");
-        else if (idx < currentIndex) li.classList.add("done");
+        if (idx === currentSubjectIdx) li.classList.add("current");
+        else if (idx < currentSubjectIdx) li.classList.add("done");
 
-        const statusText =
-          idx === currentIndex ? "กำลังทำ" : idx < currentIndex ? "เสร็จ/ผ่านแล้ว" : `ลำดับ ${idx + 1}`;
-        li.innerHTML = `<span>${idx + 1}. ${subj}</span><span>${statusText}</span>`;
+        const status = idx === currentSubjectIdx ? "กำลังทำ" : idx < currentSubjectIdx ? "ผ่านแล้ว" : `ลำดับ ${idx + 1}`;
+        li.innerHTML = `<span>${idx + 1}. ${subj}</span><span>${status}</span>`;
         list.appendChild(li);
       });
     }
 
-    function renderSubjectTags() {
-      const container = document.getElementById("subjectTags");
-      container.innerHTML = "";
-      subjects.forEach((subj, idx) => {
-        const span = document.createElement("span");
-        span.className = "tag";
-        span.innerHTML = `${subj} <button title="ลบวิชา" onclick="removeSubject(${idx})">×</button>`;
-        container.appendChild(span);
-      });
-    }
+    function renderCurrentSubjectAndQuestion() {
+      const quizBox = document.getElementById("quizBox");
 
-    function addSubject() {
-      const input = document.getElementById("newSubjectInput");
-      const name = input.value.trim();
-      if (!name) return;
-      subjects.push(name);
-      input.value = "";
-      renderSubjectTags();
-    }
-
-    function removeSubject(idx) {
-      subjects.splice(idx, 1);
-      renderSubjectTags();
-    }
-
-    function renderHistory() {
-      const list = document.getElementById("historyList");
-      if (historyLogs.length === 0) {
-        list.innerHTML = "<li>ยังไม่มีประวัติการสุ่ม</li>";
+      if (currentSubjectIdx < 0 || currentSubjectIdx >= roundQueue.length) {
+        document.getElementById("stepLabel").textContent = "จบรอบนี้แล้ว!";
+        document.getElementById("currentSubject").textContent = "ครบทุกวิชาในรอบนี้";
+        document.getElementById("toggleTimerBtn").disabled = true;
+        document.getElementById("nextSubjectBtn").disabled = true;
+        quizBox.innerHTML = `
+          <div class="empty-state">
+            ทำครบทุกลำดับวิชาในรอบนี้แล้ว กด <strong>"สุ่มลำดับวิชาใหม่"</strong> เพื่อเริ่มรอบถัดไป หรือดูสรุปคะแนนด้านขวาครับ
+          </div>
+        `;
         return;
       }
-      list.innerHTML = historyLogs.map((item) => `<li>${item}</li>`).join("");
+
+      const subjectName = roundQueue[currentSubjectIdx];
+      const questions = QUESTION_BANK[subjectName] || [];
+      const qObj = questions[currentQuestionIdx];
+
+      document.getElementById("stepLabel").textContent = `วิชาที่ ${currentSubjectIdx + 1} จาก ${roundQueue.length}`;
+      document.getElementById("currentSubject").textContent = subjectName;
+
+      if (!qObj) {
+        quizBox.innerHTML = `<div class="empty-state">ไม่มีข้อสอบในวิชานี้</div>`;
+        return;
+      }
+
+      const key = `${subjectName}-${currentQuestionIdx}`;
+      const selectedChoice = userAnswers[key];
+      const hasAnswered = selectedChoice !== undefined;
+
+      const choicesHtml = qObj.choices
+        .map((choice, idx) => {
+          let cls = "choice-btn";
+          if (hasAnswered) {
+            if (idx === qObj.answer) cls += " correct";
+            else if (idx === selectedChoice) cls += " wrong";
+          }
+          return `<button class="${cls}" ${hasAnswered ? "disabled" : ""} onclick="selectChoice(${idx})">${choice}</button>`;
+        })
+        .join("");
+
+      const feedbackHtml = hasAnswered
+        ? `<div class="feedback">
+            <strong>${selectedChoice === qObj.answer ? "ถูกต้อง!" : "ยังไม่ถูก"}</strong> — ${qObj.explain}
+           </div>`
+        : "";
+
+      quizBox.innerHTML = `
+        <div style="font-size: 0.85rem; color: var(--muted); margin-bottom: 6px;">
+          ข้อที่ ${currentQuestionIdx + 1} / ${questions.length} (${subjectName})
+        </div>
+        <div class="question-text">${qObj.q}</div>
+        <div class="choices">${choicesHtml}</div>
+        ${feedbackHtml}
+        <div style="display: flex; justify-content: space-between; gap: 8px;">
+          <button class="btn-secondary" onclick="prevQuestion()" ${currentQuestionIdx === 0 ? "disabled" : ""}>ข้อก่อนหน้า</button>
+          <button class="btn-primary" onclick="nextQuestion()">
+            ${currentQuestionIdx + 1 < questions.length ? "ข้อถัดไป" : "ไปวิชาถัดไป"}
+          </button>
+        </div>
+      `;
     }
 
-    // เริ่มต้นแสดงผล
-    renderSubjectTags();
+    function selectChoice(choiceIdx) {
+      const subjectName = roundQueue[currentSubjectIdx];
+      const key = `${subjectName}-${currentQuestionIdx}`;
+      if (userAnswers[key] !== undefined) return;
+      userAnswers[key] = choiceIdx;
+      renderCurrentSubjectAndQuestion();
+      updateScoreSummary();
+    }
+
+    function prevQuestion() {
+      if (currentQuestionIdx > 0) {
+        currentQuestionIdx -= 1;
+        renderCurrentSubjectAndQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      const subjectName = roundQueue[currentSubjectIdx];
+      const questions = QUESTION_BANK[subjectName] || [];
+      if (currentQuestionIdx + 1 < questions.length) {
+        currentQuestionIdx += 1;
+        renderCurrentSubjectAndQuestion();
+      } else {
+        nextSubject(false);
+      }
+    }
+
+    function updateScoreSummary() {
+      let totalQuestions = 0;
+      let correctCount = 0;
+      let answeredCount = 0;
+
+      SUBJECTS.forEach((subj) => {
+        const qs = QUESTION_BANK[subj] || [];
+        qs.forEach((q, idx) => {
+          totalQuestions += 1;
+          const ans = userAnswers[`${subj}-${idx}`];
+          if (ans !== undefined) {
+            answeredCount += 1;
+            if (ans === q.answer) correctCount += 1;
+          }
+        });
+      });
+
+      document.getElementById("scoreSummary").innerHTML = `
+        <div>คะแนนรวม: <strong>${correctCount}</strong> / ${totalQuestions} ข้อ</div>
+        <div>ทำไปแล้ว: ${answeredCount} / ${totalQuestions} ข้อ</div>
+      `;
+    }
+
     updateTimerUI();
+    updateScoreSummary();
   </script>
 </body>
 </html>
