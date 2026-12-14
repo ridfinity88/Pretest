@@ -28,8 +28,7 @@ body{
 
 /* Top bar & Spinner */
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;flex-wrap:wrap}
-.brand{font-weight:800;letter-spacing:1.5px;color:#dceaff}
-.brand span{color:var(--cyan)}
+.brand{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;font-weight:750;font-size:13.5px;color:#dceaff}
 .pill{
   display:inline-flex;align-items:center;gap:8px;
   font-size:12.5px;color:var(--muted);
@@ -270,7 +269,13 @@ td{color:#dce7f5}
 <body>
 <div class="wrap">
  <div class="top">
-  <div class="brand">RiD <span>FINITY</span> <small style="font-size:11px;color:#8295ad;font-weight:500">EXAM ROOM</small></div>
+  <div class="brand" id="brandSummary">
+   <span class="subject-summary-item"><span>คณิตศาสตร์</span> <strong class="correct">✓0</strong> <strong class="wrong">✕0</strong></span>
+   <span class="subject-summary-item"><span>วิทยาศาสตร์</span> <strong class="correct">✓0</strong> <strong class="wrong">✕0</strong></span>
+   <span class="subject-summary-item"><span>ภาษาอังกฤษ</span> <strong class="correct">✓0</strong> <strong class="wrong">✕0</strong></span>
+   <span class="subject-summary-item"><span>ภาษาไทย</span> <strong class="correct">✓0</strong> <strong class="wrong">✕0</strong></span>
+   <span class="subject-summary-item"><span>สังคมศึกษา</span> <strong class="correct">✓0</strong> <strong class="wrong">✕0</strong></span>
+  </div>
   <div class="pill loading" id="connection"><span class="spinner" aria-hidden="true"></span><span>กำลังโหลดข้อสอบ…</span></div>
  </div>
 
@@ -638,6 +643,19 @@ function shuffleSubjects(){
  $("startBtn").disabled=bank.length===0;
 }
 
+function updateBrandSummary(){
+ const bySub={};
+ SUBJECTS.forEach(s=>bySub[s]={ok:0,wrong:0});
+ results.forEach(r=>{
+  if(!bySub[r.q.subject])bySub[r.q.subject]={ok:0,wrong:0};
+  if(r.ok)bySub[r.q.subject].ok++;
+  else bySub[r.q.subject].wrong++;
+ });
+ $("brandSummary").innerHTML=SUBJECTS.map(s=>
+  `<span class="subject-summary-item"><span>${s}</span> <strong class="correct">✓${bySub[s].ok}</strong> <strong class="wrong">✕${bySub[s].wrong}</strong></span>`
+ ).join("");
+}
+
 function startExam(){
  exam=buildExam();
  if(!exam.length){
@@ -646,6 +664,7 @@ function startExam(){
  }
  idx=0;
  results=[];
+ updateBrandSummary();
  startedAt=Date.now();
  show("exam","forward");
  renderQuestion();
@@ -734,6 +753,7 @@ function submitAnswer(){
  const ok=selected===answer;
 
  results.push({q:currentQ,ok,time});
+ updateBrandSummary();
 
  $("feedback").classList.add("show");
  $("feedbackStatus").className="status hidden";
@@ -945,6 +965,8 @@ $("reviewNext").onclick=nextQuestion;
 
 $("restartBtn").onclick=()=>{
  clearInterval(tick);
+ results=[];
+ updateBrandSummary();
  $("feedback").classList.remove("show");
  $("review").classList.remove("show");
  $("inspect").classList.remove("show");
