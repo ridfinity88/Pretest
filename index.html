@@ -396,7 +396,7 @@ td{color:#dce7f5}
   <div class="summary-popup-list" id="subjectSummaryPopupList"></div>
   <div class="feedback-timing-note" id="subjectSummaryMeta"></div>
   <div class="actions">
-   <button type="button" class="btn primary" id="saveSummaryPngBtn">บันทึกข้อมูล</button>
+   <button type="button" class="btn primary" id="saveSummaryPngBtn">แชร์</button>
   </div>
  </div>
 </div>
@@ -807,7 +807,7 @@ function closeSubjectSummaryPopup(){
  $("subjectSummaryPopup").classList.remove("show");
 }
 
-function saveSummaryPopupAsPng(){
+async function saveSummaryPopupAsPng(){
  const snap=getSummarySnapshot();
  const width=640;
  const rowHeight=48;
@@ -884,16 +884,42 @@ function saveSummaryPopupAsPng(){
  ctx.fillText("RiD Finity",width-24,height-18);
  ctx.restore();
 
- canvas.toBlob(blob=>{
-  if(!blob)return;
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");
-  a.href=url;
-  a.download=`สรุปผลรายวิชา-${Date.now()}.png`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
+ canvas.toBlob(async blob=>{
+  if(!blob){
+   alert("ไม่สามารถสร้างรูปภาพสำหรับแชร์ได้ กรุณาลองอีกครั้ง");
+   return;
+  }
+
+  const fileName=`สรุปผลรายวิชา-${Date.now()}.png`;
+  const imageFile=new File([blob],fileName,{type:"image/png"});
+
+  try{
+   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[imageFile]})){
+    await navigator.share({
+     files:[imageFile],
+     title:"สรุปผลรายวิชา",
+     text:"สรุปผลการทำข้อสอบ"
+    });
+   }else{
+    const url=URL.createObjectURL(blob);
+    const preview=window.open(url,"_blank");
+    if(!preview){
+     const a=document.createElement("a");
+     a.href=url;
+     a.download=fileName;
+     document.body.appendChild(a);
+     a.click();
+     a.remove();
+    }
+    alert("เบราว์เซอร์นี้ไม่รองรับการแชร์รูปภาพโดยตรง กรุณาเปิดรูปภาพแล้วแชร์ไปยัง LINE ด้วยตนเอง หรือใช้งานผ่านโทรศัพท์");
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+   }
+  }catch(error){
+   if(error.name!=="AbortError"){
+    console.error("Share image failed:",error);
+    alert("แชร์รูปภาพไม่สำเร็จ กรุณาลองอีกครั้ง");
+   }
+  }
  },"image/png");
 }
 
