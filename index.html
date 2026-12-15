@@ -259,6 +259,9 @@ h2{margin:0 0 8px;font-size:clamp(22px,4vw,30px)}
   background:#192942;border:1px solid #2d4363;border-radius:14px;
   padding:12px 15px;font-size:14.5px;font-weight:750;color:#dceaff;
 }
+.summary-popup-total{
+  background:#1d3250;border-color:#446591;font-weight:850;
+}
 .summary-popup-counts{display:inline-flex;align-items:center;gap:12px;font-size:14px}
 
 /* Summary */
@@ -779,21 +782,27 @@ function getSummarySnapshot(){
  const summaryText=formatClockTime(now);
  const totalElapsedText=hasStarted?formatHoursMinutes(now-startedAt):"0 ชม 0 นาที";
  const bySub=getSubjectCounts();
+ const totalOk=SUBJECTS.reduce((sum,s)=>sum+(bySub[s]?.ok||0),0);
+ const totalWrong=SUBJECTS.reduce((sum,s)=>sum+(bySub[s]?.wrong||0),0);
  return {
   dateText,
   startText,
   summaryText,
   totalElapsedText,
   leaveCount,
-  bySub
+  bySub,
+  totalOk,
+  totalWrong
  };
 }
 
 function openSubjectSummaryPopup(){
  const snap=getSummarySnapshot();
- $("subjectSummaryPopupList").innerHTML=SUBJECTS.map(s=>
-  `<div class="summary-popup-item"><span>${s}</span><span class="summary-popup-counts"><strong class="correct">ถูก ${snap.bySub[s].ok}</strong><strong class="wrong">ผิด ${snap.bySub[s].wrong}</strong></span></div>`
- ).join("");
+ $("subjectSummaryPopupList").innerHTML=
+  SUBJECTS.map(s=>
+   `<div class="summary-popup-item"><span>${s}</span><span class="summary-popup-counts"><strong class="correct">ถูก ${snap.bySub[s].ok}</strong><strong class="wrong">ผิด ${snap.bySub[s].wrong}</strong></span></div>`
+  ).join("")+
+  `<div class="summary-popup-item summary-popup-total"><span>รวมทุกวิชา</span><span class="summary-popup-counts"><strong class="correct">ถูก ${snap.totalOk}</strong><strong class="wrong">ผิด ${snap.totalWrong}</strong></span></div>`;
  $("subjectSummaryMeta").textContent=
   `${snap.dateText}\n`+
   `เวลาที่เริ่ม: ${snap.startText}\n`+
@@ -811,7 +820,7 @@ async function saveSummaryPopupAsPng(){
  const snap=getSummarySnapshot();
  const width=640;
  const rowHeight=48;
- const height=210+SUBJECTS.length*rowHeight+175;
+ const height=210+(SUBJECTS.length+1)*rowHeight+175;
  const canvas=document.createElement("canvas");
  canvas.width=width;
  canvas.height=height;
@@ -854,6 +863,26 @@ async function saveSummaryPopupAsPng(){
 
   y+=rowHeight;
  });
+
+ ctx.fillStyle="#1d3250";
+ ctx.fillRect(28,y,width-56,38);
+ ctx.strokeStyle="#446591";
+ ctx.lineWidth=1.5;
+ ctx.strokeRect(28,y,width-56,38);
+
+ ctx.fillStyle="#edf3fc";
+ ctx.font="bold 16px system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif";
+ ctx.fillText("รวมทุกวิชา",42,y+24);
+
+ ctx.fillStyle="#ff727e";
+ ctx.textAlign="right";
+ ctx.fillText(`ผิด ${snap.totalWrong}`,width-42,y+24);
+
+ ctx.fillStyle="#36c98f";
+ ctx.fillText(`ถูก ${snap.totalOk}`,width-115,y+24);
+ ctx.textAlign="left";
+
+ y+=rowHeight;
 
  const boxY=y+8;
  const boxH=143;
